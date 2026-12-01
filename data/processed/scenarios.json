@@ -1,0 +1,56 @@
+{
+ "history": {
+  "199710": {
+   "final": -0.04484432208440947,
+   "max_dd": 0.15096642352340128,
+   "trigger_month": 8
+  },
+  "199104": {
+   "final": -0.15961340952782244,
+   "max_dd": 0.16301056013483262,
+   "trigger_month": 14
+  },
+  "202206": {
+   "final": -0.11210450817823414,
+   "max_dd": 0.11385473146702996,
+   "trigger_month": null
+  }
+ },
+ "scenarios": [
+  {
+   "name": "기본 (연 2%)",
+   "hf_eok": -621,
+   "class_a": 26.7,
+   "class_b": 17.8,
+   "youth_pct": 7.96
+  },
+  {
+   "name": "호황 (연 5%)",
+   "hf_eok": -997,
+   "class_a": 26.7,
+   "class_b": 17.8,
+   "youth_pct": 20.49
+  },
+  {
+   "name": "2022년형",
+   "hf_eok": -382,
+   "class_a": 26.7,
+   "class_b": 17.8,
+   "youth_pct": 0
+  },
+  {
+   "name": "1997년형",
+   "hf_eok": 3895,
+   "class_a": -93.3,
+   "class_b": -45.5,
+   "youth_pct": 0.0
+  },
+  {
+   "name": "1991년형",
+   "hf_eok": 3832,
+   "class_a": -88.9,
+   "class_b": -42.6,
+   "youth_pct": 0.0
+  }
+ ]
+}
