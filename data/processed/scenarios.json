@@ -16,41 +16,180 @@
    "trigger_month": null
   }
  },
+ "el_a": 0.0238083313574153,
+ "buffer": 1.3333333333333335,
  "scenarios": [
   {
    "name": "기본 (연 2%)",
-   "hf_eok": -621,
-   "class_a": 26.7,
-   "class_b": 17.8,
-   "youth_pct": 7.96
+   "mult": 2.5,
+   "hf_eok": -627,
+   "parts": {
+    "spread": -714,
+    "youth_int": 326,
+    "youth_up": -239,
+    "payout": 0
+   },
+   "class_a": 26.9,
+   "class_b": 17.9,
+   "youth_pct": 7.96,
+   "max_dd": 0.0,
+   "shortfall_no_hedge": 0.0,
+   "shortfall": 0.0
   },
   {
    "name": "호황 (연 5%)",
-   "hf_eok": -997,
-   "class_a": 26.7,
-   "class_b": 17.8,
-   "youth_pct": 20.49
+   "mult": 2.5,
+   "hf_eok": -1003,
+   "parts": {
+    "spread": -714,
+    "youth_int": 326,
+    "youth_up": -615,
+    "payout": 0
+   },
+   "class_a": 26.9,
+   "class_b": 17.9,
+   "youth_pct": 20.49,
+   "max_dd": 0.0,
+   "shortfall_no_hedge": 0.0,
+   "shortfall": 0.0
   },
   {
    "name": "2022년형",
-   "hf_eok": -382,
-   "class_a": 26.7,
-   "class_b": 17.8,
-   "youth_pct": 0
+   "mult": 2.5,
+   "hf_eok": -388,
+   "parts": {
+    "spread": -714,
+    "youth_int": 326,
+    "youth_up": 0,
+    "payout": 0
+   },
+   "class_a": 26.9,
+   "class_b": 17.9,
+   "youth_pct": 0,
+   "max_dd": 11.4,
+   "shortfall_no_hedge": 0.05,
+   "shortfall": 0.05
   },
   {
    "name": "1997년형",
-   "hf_eok": 3895,
+   "mult": 2.5,
+   "hf_eok": 3894,
+   "parts": {
+    "spread": -179,
+    "youth_int": 72,
+    "youth_up": 0,
+    "payout": 4000
+   },
    "class_a": -93.3,
    "class_b": -45.5,
-   "youth_pct": 0.0
+   "youth_pct": 0.0,
+   "max_dd": 15.1,
+   "shortfall_no_hedge": 0.6,
+   "shortfall": 0.2
   },
   {
    "name": "1991년형",
-   "hf_eok": 3832,
-   "class_a": -88.9,
-   "class_b": -42.6,
-   "youth_pct": 0.0
+   "mult": 2.5,
+   "hf_eok": 3829,
+   "parts": {
+    "spread": -298,
+    "youth_int": 127,
+    "youth_up": 0,
+    "payout": 4000
+   },
+   "class_a": -88.8,
+   "class_b": -42.5,
+   "youth_pct": 0.0,
+   "max_dd": 16.3,
+   "shortfall_no_hedge": 0.79,
+   "shortfall": 0.39
+  }
+ ],
+ "scenarios_first": [
+  {
+   "name": "기본 (연 2%)",
+   "mult": 3.45,
+   "hf_eok": -898,
+   "parts": {
+    "spread": -986,
+    "youth_int": 326,
+    "youth_up": -239,
+    "payout": 0
+   },
+   "class_a": 33.6,
+   "class_b": 21.3,
+   "youth_pct": 7.96,
+   "max_dd": 0.0,
+   "shortfall_no_hedge": 0.0,
+   "shortfall": 0.0
+  },
+  {
+   "name": "호황 (연 5%)",
+   "mult": 3.45,
+   "hf_eok": -1274,
+   "parts": {
+    "spread": -986,
+    "youth_int": 326,
+    "youth_up": -615,
+    "payout": 0
+   },
+   "class_a": 33.6,
+   "class_b": 21.3,
+   "youth_pct": 20.49,
+   "max_dd": 0.0,
+   "shortfall_no_hedge": 0.0,
+   "shortfall": 0.0
+  },
+  {
+   "name": "2022년형",
+   "mult": 3.45,
+   "hf_eok": -660,
+   "parts": {
+    "spread": -986,
+    "youth_int": 326,
+    "youth_up": 0,
+    "payout": 0
+   },
+   "class_a": 33.6,
+   "class_b": 21.3,
+   "youth_pct": 0,
+   "max_dd": 11.4,
+   "shortfall_no_hedge": 0.05,
+   "shortfall": 0.05
+  },
+  {
+   "name": "1997년형",
+   "mult": 3.45,
+   "hf_eok": 3826,
+   "parts": {
+    "spread": -246,
+    "youth_int": 72,
+    "youth_up": 0,
+    "payout": 4000
+   },
+   "class_a": -91.6,
+   "class_b": -44.7,
+   "youth_pct": 0.0,
+   "max_dd": 15.1,
+   "shortfall_no_hedge": 0.6,
+   "shortfall": 0.2
+  },
+  {
+   "name": "1991년형",
+   "mult": 3.45,
+   "hf_eok": 3716,
+   "parts": {
+    "spread": -411,
+    "youth_int": 127,
+    "youth_up": 0,
+    "payout": 4000
+   },
+   "class_a": -86.0,
+   "class_b": -41.1,
+   "youth_pct": 0.0,
+   "max_dd": 16.3,
+   "shortfall_no_hedge": 0.79,
+   "shortfall": 0.39
   }
  ]
 }

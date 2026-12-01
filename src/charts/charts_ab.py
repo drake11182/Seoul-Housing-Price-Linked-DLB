@@ -1,57 +1,57 @@
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "hf_model"))
-from paths import KB_CSV, out_path, fig_path, HERE
+from paths import KB_CSV, out_path, fig_path
+import assumptions as A
 import json, csv, numpy as np
-import matplotlib; matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from matplotlib import font_manager as fm
-for f in ("NotoSansCJK-Regular.ttc","NotoSansCJK-Bold.ttc"):
-    try: fm.fontManager.addfont(f"/usr/share/fonts/opentype/noto/{f}")  # 한글 글꼴 (없으면 시스템 글꼴 사용)
-    except Exception: pass
-plt.rcParams.update({"font.family":"Noto Sans CJK JP","axes.unicode_minus":False,"font.size":9.5,
-  "axes.spines.top":False,"axes.spines.right":False,"axes.grid":True,"grid.alpha":0.25,"grid.linewidth":0.6})
-C1,C2,C3,CG="#1f4e79","#c0504d","#7f9f3f","#8c8c8c"
-rows=list(csv.DictReader(open(KB_CSV))); s=np.array([float(r["national"]) for r in rows]); m=[int(r["month"]) for r in rows]
-T=36; xs=[];dd=[]
-for i in range(len(s)-T):
-    seg=s[i+1:i+T+1]/s[i]; xs.append(m[i]//100+(m[i]%100-1)/12); dd.append((1-seg.min())*100)
-# also partial windows for recent starts
-for i in range(len(s)-T,len(s)-1):
-    seg=s[i+1:]/s[i]; xs.append(m[i]//100+(m[i]%100-1)/12); dd.append((1-seg.min())*100)
-xs=np.array(xs); dd=np.array(dd); full=len(s)-T
-fig,ax=plt.subplots(figsize=(7.4,2.9))
-ax.fill_between(xs[:full],0,dd[:full],color=C1,alpha=.25,lw=0); ax.plot(xs[:full],dd[:full],color=C1,lw=1.2,label="해당 월에 발행했다면 3년 안의 최대 하락률")
-ax.plot(xs[full-1:],dd[full-1:],color=C1,lw=1.2,ls=":",label="최근 발행분 (3년이 아직 안 지남)")
-ax.axhline(12,color=C2,lw=1.3); ax.text(1986.3,12.4,"트리거 12%",color=C2,fontsize=8.5)
-ax.axhline(14.46,color=C3,lw=1,ls="--"); ax.text(2000.5,14.9,"0.4조 지급 시 법정 30배 방어선 14.5%",color=C3,fontsize=8)
-for yr,lab,yy in ((1991.2,"1991~93\n최대 16.3%",16.6),(1997.7,"1997~98 외환위기\n최대 15.1%",15.3),(2022.4,"2022~25\n최대 11.4% (미발동)",11.6)):
-    ax.annotate(lab,(yr,yy),xytext=(yr+(2.2 if yr<2000 else -9.5),yy+1.2),fontsize=7.8,arrowprops=dict(arrowstyle="-",color="#555",lw=.6))
-ax.set_ylim(0,19.5); ax.set_xlim(1986,2027); ax.set_ylabel("3년 내 최대 하락률 (%)")
-ax.legend(frameon=False,fontsize=7.8,loc="upper right"); fig.tight_layout(); fig.savefig(fig_path("ab_hist.png"),dpi=200)
+from style import plt, C1, C2, C3
 
-# 2) shortfall chart
-thr=json.load(open(out_path("threshold.json")))['rows']
-dec=np.array([r['하락'] for r in thr]); hp=np.array([r['주택연금'] for r in thr])
-H=np.interp(11.74,dec,hp); xg=np.linspace(0,20,401); loss=np.interp(xg,dec,hp)
-sf0=np.maximum(loss-H,0); sf4=np.maximum(loss-H-np.where(xg>=12,0.4,0),0)
-fig,ax=plt.subplots(figsize=(7.4,2.7))
-ax.plot(xg,sf0,color=C2,lw=1.8,label="보장 없음")
-ax.plot(xg,sf4,color=C1,lw=1.8,label="보장 0.4조 (12%에서 지급)")
-ax.fill_between(xg,sf4,sf0,color=C1,alpha=.12,lw=0)
-for d in (15.1,16.3):
-    a=np.interp(d,xg,sf0); b=np.interp(d,xg,sf4); ax.plot([d,d],[b,a],color="#555",lw=.7,ls=":")
-    ax.text(d-.12,a+.05,f"{d}% 하락: 부족 {a:.2f}조 → {b:.2f}조",fontsize=7.8,ha="right",va="bottom",bbox=dict(fc="white",ec="none",pad=.5))
+ab = json.load(open(out_path("ab.json"), encoding="utf-8")); base = ab["base"]
+L0, LP = base["line0"] * 100, base["line_pay"] * 100
+TRIG = A.TRIGGER * 100
+
+# 1) 과거 발행 구간별 3년 최대 하락률 (그림 2)
+rows = list(csv.DictReader(open(KB_CSV, encoding="utf-8"))); s = np.array([float(r["national"]) for r in rows]); m = [int(r["month"]) for r in rows]
+T = 36; xs = []; dd = []
+for i in range(len(s) - T):
+    seg = s[i + 1:i + T + 1] / s[i]; xs.append(m[i] // 100 + (m[i] % 100 - 1) / 12); dd.append((1 - seg.min()) * 100)
+for i in range(len(s) - T, len(s) - 1):   # 최근 발행분(3년 미경과)
+    seg = s[i + 1:] / s[i]; xs.append(m[i] // 100 + (m[i] % 100 - 1) / 12); dd.append((1 - seg.min()) * 100)
+xs = np.array(xs); dd = np.array(dd); full = len(s) - T
+fig, ax = plt.subplots(figsize=(7.4, 2.9))
+ax.fill_between(xs[:full], 0, dd[:full], color=C1, alpha=.25, lw=0); ax.plot(xs[:full], dd[:full], color=C1, lw=1.2, label="해당 월에 발행했다면 3년 안의 최대 하락률")
+ax.plot(xs[full - 1:], dd[full - 1:], color=C1, lw=1.2, ls=":", label="최근 발행분 (3년이 아직 안 지남)")
+ax.axhline(TRIG, color=C2, lw=1.3); ax.text(1986.3, TRIG + .4, f"트리거 {TRIG:.0f}%", color=C2, fontsize=8.5)
+ax.axhline(L0, color="#b8860b", lw=1, ls="--"); ax.text(2000.5, L0 - 1.1, f"법정 30배 위반선 {L0:.1f}% (보장 없음)", color="#b8860b", fontsize=8)
+ax.axhline(LP, color=C3, lw=1, ls="--"); ax.text(2000.5, LP + .4, f"0.4조 지급 시 방어선 {LP:.1f}%", color=C3, fontsize=8)
+for yr, lab, yy in ((1991.2, "1991~93\n최대 16.3%", 16.6), (1997.7, "1997~98 외환위기\n최대 15.1%", 15.3), (2022.4, "2022~25\n최대 11.4% (미발동)", 11.6)):
+    ax.annotate(lab, (yr, yy), xytext=(yr + 2.2, yy + 1.6) if yr < 2000 else (yr - 9.5, 16.4), fontsize=7.8, arrowprops=dict(arrowstyle="-", color="#555", lw=.6))
+ax.set_ylim(0, 19.5); ax.set_xlim(1986, 2027); ax.set_ylabel("3년 내 최대 하락률 (%)")
+ax.legend(frameon=False, fontsize=7.8, loc="upper right"); fig.tight_layout(); fig.savefig(fig_path("ab_hist.png"), dpi=200)
+
+# 2) 법정 부족분 (그림 3)
+thr = json.load(open(out_path("threshold.json"), encoding="utf-8"))['rows']
+dec = np.array([r['하락'] for r in thr]); hp = np.array([r['주택연금'] for r in thr])
+H = A.buffer(); xg = np.linspace(0, 20, 401); loss = np.interp(xg, dec, hp)
+sf0 = np.maximum(loss - H, 0); sf4 = np.maximum(loss - H - np.where(xg >= TRIG, A.PAYOUT, 0), 0)
+fig, ax = plt.subplots(figsize=(7.4, 2.7))
+ax.plot(xg, sf0, color=C2, lw=1.8, label="보장 없음")
+ax.plot(xg, sf4, color=C1, lw=1.8, label=f"보장 0.4조 ({TRIG:.0f}%에서 지급)")
+ax.fill_between(xg, sf4, sf0, color=C1, alpha=.12, lw=0)
+ax.axvspan(L0, TRIG, color=C2, alpha=.08, lw=0); ax.text((L0 + TRIG) / 2, 1.0, "위반했지만\n보장금 없음", ha="center", fontsize=7.5, color=C2)
+for d in (15.1, 16.3):
+    a = np.interp(d, xg, sf0); b = np.interp(d, xg, sf4); ax.plot([d, d], [b, a], color="#555", lw=.7, ls=":")
+    ax.text(d - .12, a + .05, f"{d}% 하락: 부족 {a:.2f}조 → {b:.2f}조", fontsize=7.8, ha="right", va="bottom", bbox=dict(fc="white", ec="none", pad=.5))
 ax.set_xlabel("3년 내 전국 아파트 최대 하락률 (%)"); ax.set_ylabel("법정 30배 대비 부족분 (조원)")
-ax.set_xlim(8,20); ax.set_ylim(-.02,1.35); ax.legend(frameon=False,fontsize=8,loc="upper left"); fig.tight_layout(); fig.savefig(fig_path("ab_short.png"),dpi=200)
-print('short',{d:(round(float(np.interp(d,xg,sf0)),3),round(float(np.interp(d,xg,sf4)),3)) for d in (12,13,14,14.46,15.1,16,16.3,18,20)})
+ax.set_xlim(8, 20); ax.set_ylim(-.02, 1.65); ax.legend(frameon=False, fontsize=8, loc="upper left"); fig.tight_layout(); fig.savefig(fig_path("ab_short.png"), dpi=200)
+print('short', {d: (round(float(np.interp(d, xg, sf0)), 3), round(float(np.interp(d, xg, sf4)), 3)) for d in (11.4, 12, 13, 14, LP, 15.1, 16, 16.3, 18, 20)})
 
-# 3) youth payoff
-r=np.linspace(-20,40,601); pay=np.clip(1.3*r,0,30); dep=(1.03623**3-1)*100
-fig,ax=plt.subplots(figsize=(7.4,2.6))
-ax.plot(r,pay,color=C1,lw=2,label="청년 노트 (상승분 × 1.3배, 상한 30%)")
-ax.axhline(dep,color=C2,lw=1.3,ls="--",label=f"3년 원금보장 예금 (연 3.6%, 3년 {dep:.1f}%)")
-be=dep/1.3; ax.axvline(be,color="#555",lw=.7,ls=":"); ax.text(be+.5,23,f"손익분기: 3년 +{be:.1f}%\n(연 약 {((1+be/100)**(1/3)-1)*100:.1f}%)",fontsize=7.8)
-ax.axhline(0,color="#333",lw=.6)
-ax.set_xlabel("3년간 KB 전국 아파트 지수 변화율 (%)"); ax.set_ylabel("3년 수익률 (%)"); ax.set_ylim(-3,33)
-ax.legend(frameon=False,fontsize=8,loc="upper left"); fig.tight_layout(); fig.savefig(fig_path("ab_youth.png"),dpi=200)
-print('dep',dep,'be',be)
+# 3) 청년 노트 수익 (그림 4)
+r = np.linspace(-20, 40, 601); pay = np.clip(1.3 * r, 0, 30); dep = ((1 + A.YOUTH_RATE) ** 3 - 1) * 100
+fig, ax = plt.subplots(figsize=(7.4, 2.6))
+ax.plot(r, pay, color=C1, lw=2, label="청년 노트 (상승분 × 1.3배, 상한 30%)")
+ax.axhline(dep, color=C2, lw=1.3, ls="--", label=f"3년 원금보장 예금 (연 {A.YOUTH_RATE*100:.1f}%, 3년 {dep:.1f}%)")
+be = dep / 1.3; ax.axvline(be, color="#555", lw=.7, ls=":"); ax.text(be + .5, 23, f"손익분기: 3년 +{be:.1f}%\n(연 약 {((1+be/100)**(1/3)-1)*100:.1f}%)", fontsize=7.8)
+ax.axhline(0, color="#333", lw=.6)
+ax.set_xlabel("3년간 KB 전국 아파트 지수 변화율 (%)"); ax.set_ylabel("3년 수익률 (%)"); ax.set_ylim(-3, 33)
+ax.legend(frameon=False, fontsize=8, loc="upper left"); fig.tight_layout(); fig.savefig(fig_path("ab_youth.png"), dpi=200)
+print('dep', dep, 'be', be)
