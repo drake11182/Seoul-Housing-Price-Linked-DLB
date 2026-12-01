@@ -17,7 +17,7 @@
   }
  },
  "el_a": 0.0238083313574153,
- "buffer": 1.3333333333333335,
+ "buffer": 1.0973333333333333,
  "scenarios": [
   {
    "name": "기본 (연 2%)",
@@ -67,8 +67,8 @@
    "class_b": 17.9,
    "youth_pct": 0,
    "max_dd": 11.4,
-   "shortfall_no_hedge": 0.05,
-   "shortfall": 0.05
+   "shortfall_no_hedge": 0.13,
+   "shortfall": 0.13
   },
   {
    "name": "1997년형",
@@ -84,8 +84,8 @@
    "class_b": -45.5,
    "youth_pct": 0.0,
    "max_dd": 15.1,
-   "shortfall_no_hedge": 0.6,
-   "shortfall": 0.2
+   "shortfall_no_hedge": 0.64,
+   "shortfall": 0.24
   },
   {
    "name": "1991년형",
@@ -101,8 +101,8 @@
    "class_b": -42.5,
    "youth_pct": 0.0,
    "max_dd": 16.3,
-   "shortfall_no_hedge": 0.79,
-   "shortfall": 0.39
+   "shortfall_no_hedge": 0.82,
+   "shortfall": 0.42
   }
  ],
  "scenarios_first": [
@@ -154,8 +154,8 @@
    "class_b": 21.3,
    "youth_pct": 0,
    "max_dd": 11.4,
-   "shortfall_no_hedge": 0.05,
-   "shortfall": 0.05
+   "shortfall_no_hedge": 0.13,
+   "shortfall": 0.13
   },
   {
    "name": "1997년형",
@@ -171,8 +171,8 @@
    "class_b": -44.7,
    "youth_pct": 0.0,
    "max_dd": 15.1,
-   "shortfall_no_hedge": 0.6,
-   "shortfall": 0.2
+   "shortfall_no_hedge": 0.64,
+   "shortfall": 0.24
   },
   {
    "name": "1991년형",
@@ -188,8 +188,8 @@
    "class_b": -41.1,
    "youth_pct": 0.0,
    "max_dd": 16.3,
-   "shortfall_no_hedge": 0.79,
-   "shortfall": 0.39
+   "shortfall_no_hedge": 0.82,
+   "shortfall": 0.42
   }
  ]
 }

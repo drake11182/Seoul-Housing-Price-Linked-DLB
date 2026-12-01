@@ -2,7 +2,8 @@
 
 - 집값 경로: 최근 가중 AR(2) + 12개월 블록 부트스트랩, 30만 경로 (기본: 반감기 10년, 보수: 균등 가중)
 - 트리거: 발행 시점 대비 TRIGGER 이상 하락이 CONFIRM개월 연속
-- 법정 한도: 손실 여유 = 분모 − 보증잔액 ÷ 30. 주택연금 추가 손실(threshold.json)이 여유를 넘는 하락률이 위반선
+- 법정 한도: 손실 여유 = 분모 − 보증잔액 ÷ 30. 주택연금 추가 손실(loss_curve.py, 기본 HF 곡선)이 여유를 넘는 하락률이 위반선
+- 구조 대안(assumptions.STRUCTURES)마다 발동 확률·비용·위반 확률을 함께 계산한다
 - 위반 판정(팀 결정): 손실 즉시 인식, 매월 판정, 3년 경로의 최대 하락 기준
   보장금은 트리거가 발동한 경로에만 들어온다. 발동하지 않은 경로는 보장 없이 판정한다.
 
@@ -18,8 +19,8 @@ rows = list(csv.DictReader(open(KB_CSV, encoding="utf-8")))
 s = np.array([float(r["national"]) for r in rows]); m = np.array([int(r["month"]) for r in rows])
 x = np.diff(np.log(s)); mm = m[1:]
 DR = 0.02; T = 36; P = 300_000; B = 12; R0 = A.R0
-thr = json.load(open(out_path("threshold.json"), encoding="utf-8"))['rows']
-dec = np.array([r['하락'] for r in thr]) / 100; hp = np.array([r['주택연금'] for r in thr])
+from loss_curve import curve
+dec, hp = curve()
 
 
 def loss_at(d):
@@ -27,9 +28,10 @@ def loss_at(d):
     return float(np.interp(d, dec, hp))
 
 
-def defense(extra=0.0, denom=A.DENOM, limit=A.LIMIT):
-    """추가 손실이 (손실 여유 + extra)와 같아지는 하락률 = 법정 한도 방어선."""
-    return float(np.interp(A.buffer(denom, A.BAL, limit) + extra, hp, dec))
+def defense(extra=0.0, denom=A.DENOM, limit=A.LIMIT, bal=A.BAL):
+    """추가 손실이 (손실 여유 + extra)와 같아지는 하락률 = 법정 한도 방어선.
+    잔액을 바꾸면 손실곡선도 잔액에 비례해 키운다."""
+    return float(np.interp(A.buffer(denom, bal, limit) + extra, hp * bal / A.BAL, dec))
 
 
 def paths(hl, seed=7):
@@ -55,12 +57,30 @@ def trigger_info(dd, K=A.TRIGGER):
     return trig, np.where(trig, c.argmax(1) + 2, 99)
 
 
-def breach(mdd, trig, pay, denom=A.DENOM, limit=A.LIMIT):
+def breach(mdd, trig, pay, denom=A.DENOM, limit=A.LIMIT, bal=A.BAL):
     """3년 내 법정 한도 위반 확률. 보장금 pay는 발동 경로에만 들어온다."""
-    d0, d1 = defense(0, denom, limit), defense(pay, denom, limit)
+    d0, d1 = defense(0, denom, limit, bal), defense(pay, denom, limit, bal)
     hit = ((mdd >= d0) & ~trig) | (trig & (mdd >= d1))
     return dict(line0=d0, line_pay=d1, p0=float((mdd >= d0).mean()), p=float(hit.mean()),
                 p_naive=float((mdd >= d1).mean()))   # p_naive: 이전 방식(발동 여부 무시), 비교용
+
+
+def structure(dd, mdd, layers):
+    """여러 층 구조: 층별 발동 확률·연 기대손실·연 비용과, 경로별 실제 수령액 기준 위반 확률."""
+    paid = np.zeros(len(mdd)); out = []; cost = np.zeros(len(A.MULTS))
+    for K, n, pay in layers:
+        h = dd >= K
+        c = h if n == 1 else (h[:, 1:] & h[:, :-1])
+        t = c.any(1); tm = np.where(t, c.argmax(1) + n, 99)
+        expo = np.where(t, np.minimum(tm, 36) / 12, 3.0).mean(); el = t.mean() / expo
+        layer_cost = [mu * el * pay * 1e4 for mu in A.MULTS]; cost += layer_cost
+        paid += t * pay
+        out.append(dict(trigger=K, confirm=n, payout=pay, p=float(t.mean()), expo=float(expo), EL=float(el),
+                        spread=[mu * el for mu in A.MULTS], cost=layer_cost))
+    L = np.interp(mdd, dec, hp); buf = A.buffer()
+    return dict(layers=out, cost=cost.tolist(), payout_total=sum(l[2] for l in layers),
+                line_full=defense(sum(l[2] for l in layers)),
+                p0=float((L > buf).mean()), p=float((L > buf + paid).mean()))
 
 
 out={}
@@ -93,7 +113,9 @@ for name, hl in (('w', 120), ('u', None)):
     res['breach'] = {str(pay): breach(mdd, trig, pay) for pay in (0, A.PAYOUT_MIN, A.PAYOUT)}
     # 부록 민감도: 분모, 시행령 40배
     res['breach_denom'] = {str(d): breach(mdd, trig, A.PAYOUT, denom=d) for d in A.DENOM_SENS}
+    res['breach_bal'] = {str(b): breach(mdd, trig, A.PAYOUT, bal=b) for b in A.BAL_SENS}
     res['breach_limit40'] = breach(mdd, trig, A.PAYOUT, limit=40)
+    res['structures'] = {k: dict(name=nm, **structure(dd, mdd, ly)) for k, (nm, ly) in A.STRUCTURES.items()}
     # 부록 민감도: 트리거 수준
     alt = {}
     for K in (0.11, 0.115, 0.12):
@@ -109,13 +131,15 @@ for name, hl in (('w', 120), ('u', None)):
 buf = A.buffer()
 def shortfall(d, pay):
     return max(loss_at(d) - buf - (pay if d >= A.TRIGGER else 0.0), 0.0)
-out['base'] = dict(denom=A.DENOM, bal=A.BAL, buffer=buf, buffer_limit40=A.buffer(limit=40),
+out['base'] = dict(denom=A.DENOM, bal=A.BAL, curve=A.LOSS_CURVE, multiple_now=A.BAL / A.DENOM, buffer=buf, buffer_limit40=A.buffer(limit=40),
                    line0=defense(0), line_min=defense(A.PAYOUT_MIN), line_pay=defense(A.PAYOUT),
                    line_internal=float(np.interp(A.DENOM - A.BAL / A.INTERNAL, hp, dec)),
                    line_denom={str(d): (defense(0, d), defense(A.PAYOUT, d)) for d in A.DENOM_SENS},
+                   line_bal={str(b): (defense(0, bal=b), defense(A.PAYOUT, bal=b)) for b in A.BAL_SENS},
+                   line_limit40=(defense(0, limit=40), defense(A.PAYOUT, limit=40)),
                    shortfall={str(d): [shortfall(d, 0), shortfall(d, A.PAYOUT_MIN), shortfall(d, A.PAYOUT)]
                               for d in (0.12, 0.14, 0.151, 0.163)},
-                   loss_12=loss_at(0.12), loss_16=loss_at(0.16))
+                   loss_12=loss_at(0.12), loss_16=loss_at(0.16), loss_151=loss_at(0.151))
 
 # 과거 발행 구간
 lvl = s; hist = []
@@ -131,6 +155,7 @@ out['hist']['maxdd_all'] = float(ddh.max()); out['hist']['maxdd_month'] = int(m[
 json.dump(out, open(out_path("ab.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1, default=float)
 
 b = out['base']
+print(f"[곡선 {b['curve']}] 잔액 {b['bal']}조 / 분모 {b['denom']}조 = {b['multiple_now']:.2f}배")
 print(f"분모 {b['denom']}조 여유 {b['buffer']:.3f}조 | 위반선 {b['line0']:.2%} → 0.2조 {b['line_min']:.2%} → 0.4조 {b['line_pay']:.2%} | 내부 15.4배선 {b['line_internal']:.2%}")
 print("부족분(0/0.2/0.4조):", {k: [round(v, 2) for v in vs] for k, vs in b['shortfall'].items()})
 for k in ('w', 'u'):
@@ -141,6 +166,12 @@ for k in ('w', 'u'):
         print(f"   보장 {pay}조: 위반 {v['p0']:.2%} → {v['p']:.2%} (이전 방식 {v['p_naive']:.2%})")
     for d, v in r['breach_denom'].items():
         print(f"   분모 {d}: 위반선 {v['line0']:.2%}/{v['line_pay']:.2%}, {v['p0']:.2%} → {v['p']:.2%}")
+    for b_, v in r['breach_bal'].items():
+        print(f"   잔액 {b_}: 위반선 {v['line0']:.2%}/{v['line_pay']:.2%}, {v['p0']:.2%} → {v['p']:.2%}")
+    v = r['breach_limit40']; print(f"   한도 40배: 위반선 {v['line0']:.2%}/{v['line_pay']:.2%}, {v['p0']:.2%} → {v['p']:.2%}")
+    for k_, st in r['structures'].items():
+        lay = ", ".join(f"{l['trigger']:.1%}: P {l['p']:.1%} EL {l['EL']:.2%}" for l in st['layers'])
+        print(f"   [{k_}] {st['name']}: 비용 {st['cost'][0]:.0f}~{st['cost'][1]:.0f}억, 위반 {st['p0']:.2%} → {st['p']:.2%}, 전액 방어선 {st['line_full']:.1%} ({lay})")
     for K, v in r['trigger_alt'].items():
         print(f"   트리거 {float(K):.1%}: 발동 {v['p']:.2%}, EL_A {v['EL_A']:.2%}, 비용 {v['cost'][0]:.0f}~{v['cost'][1]:.0f}억, 위반 {v['breach']['p']:.2%}")
 print('과거', out['hist']['ntrig'], '/', out['hist']['n'], '위반선 넘은 구간', out['hist']['breach0'])
