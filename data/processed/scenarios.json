@@ -3,193 +3,256 @@
   "199710": {
    "final": -0.04484432208440947,
    "max_dd": 0.15096642352340128,
-   "trigger_month": 8
+   "t1_month": 7,
+   "t2_month": 8
   },
   "199104": {
    "final": -0.15961340952782244,
    "max_dd": 0.16301056013483262,
-   "trigger_month": 14
+   "t1_month": 8,
+   "t2_month": 14
   },
   "202206": {
    "final": -0.11210450817823414,
    "max_dd": 0.11385473146702996,
-   "trigger_month": null
+   "t1_month": 11,
+   "t2_month": null
   }
  },
- "el_a": 0.0238083313574153,
+ "el": 0.0238083313574153,
  "buffer": 1.0973333333333333,
  "scenarios": [
   {
    "name": "기본 (연 2%)",
    "mult": 2.5,
-   "hf_eok": -627,
-   "parts": {
-    "spread": -714,
-    "youth_int": 326,
-    "youth_up": -239,
-    "payout": 0
-   },
-   "class_a": 26.9,
-   "class_b": 17.9,
-   "youth_pct": 7.96,
    "max_dd": 0.0,
+   "t1_month": null,
+   "t2_month": null,
+   "own": {
+    "spread": -732,
+    "youth_int": 270,
+    "youth_up": -239,
+    "t1": 0
+   },
+   "own_total": -701,
+   "fund": {
+    "t1": 0,
+    "t2": 0
+   },
+   "hf_total": -701,
+   "t2_investor_pct": 26.9,
+   "youth_pct": 7.96,
    "shortfall_no_hedge": 0.0,
    "shortfall": 0.0
   },
   {
    "name": "호황 (연 5%)",
    "mult": 2.5,
-   "hf_eok": -1003,
-   "parts": {
-    "spread": -714,
-    "youth_int": 326,
-    "youth_up": -615,
-    "payout": 0
-   },
-   "class_a": 26.9,
-   "class_b": 17.9,
-   "youth_pct": 20.49,
    "max_dd": 0.0,
+   "t1_month": null,
+   "t2_month": null,
+   "own": {
+    "spread": -732,
+    "youth_int": 270,
+    "youth_up": -600,
+    "t1": 0
+   },
+   "own_total": -1062,
+   "fund": {
+    "t1": 0,
+    "t2": 0
+   },
+   "hf_total": -1062,
+   "t2_investor_pct": 26.9,
+   "youth_pct": 20.0,
    "shortfall_no_hedge": 0.0,
    "shortfall": 0.0
   },
   {
    "name": "2022년형",
    "mult": 2.5,
-   "hf_eok": -388,
-   "parts": {
-    "spread": -714,
-    "youth_int": 326,
-    "youth_up": 0,
-    "payout": 0
-   },
-   "class_a": 26.9,
-   "class_b": 17.9,
-   "youth_pct": 0,
    "max_dd": 11.4,
+   "t1_month": 11,
+   "t2_month": null,
+   "own": {
+    "spread": -732,
+    "youth_int": 270,
+    "youth_up": 0,
+    "t1": -2300
+   },
+   "own_total": -2762,
+   "fund": {
+    "t1": 2300,
+    "t2": 0
+   },
+   "hf_total": -462,
+   "t2_investor_pct": 26.9,
+   "youth_pct": 0,
    "shortfall_no_hedge": 0.12,
-   "shortfall": 0.12
+   "shortfall": 0.0
   },
   {
    "name": "1997년형",
    "mult": 2.5,
-   "hf_eok": 3894,
-   "parts": {
-    "spread": -179,
-    "youth_int": 72,
-    "youth_up": 0,
-    "payout": 4000
-   },
-   "class_a": -93.3,
-   "class_b": -45.5,
-   "youth_pct": 0.0,
    "max_dd": 15.1,
+   "t1_month": 7,
+   "t2_month": 8,
+   "own": {
+    "spread": -183,
+    "youth_int": 60,
+    "youth_up": 0,
+    "t1": -2300
+   },
+   "own_total": -2423,
+   "fund": {
+    "t1": 2300,
+    "t2": 4100
+   },
+   "hf_total": 3977,
+   "t2_investor_pct": -93.3,
+   "youth_pct": 0.0,
    "shortfall_no_hedge": 0.62,
-   "shortfall": 0.22
+   "shortfall": 0.0
   },
   {
    "name": "1991년형",
    "mult": 2.5,
-   "hf_eok": 3829,
-   "parts": {
-    "spread": -298,
-    "youth_int": 127,
-    "youth_up": 0,
-    "payout": 4000
-   },
-   "class_a": -88.8,
-   "class_b": -42.5,
-   "youth_pct": 0.0,
    "max_dd": 16.3,
+   "t1_month": 8,
+   "t2_month": 14,
+   "own": {
+    "spread": -305,
+    "youth_int": 105,
+    "youth_up": 0,
+    "t1": -2300
+   },
+   "own_total": -2500,
+   "fund": {
+    "t1": 2300,
+    "t2": 4100
+   },
+   "hf_total": 3900,
+   "t2_investor_pct": -88.8,
+   "youth_pct": 0.0,
    "shortfall_no_hedge": 0.8,
-   "shortfall": 0.4
+   "shortfall": 0.16
   }
  ],
  "scenarios_first": [
   {
    "name": "기본 (연 2%)",
    "mult": 3.45,
-   "hf_eok": -898,
-   "parts": {
-    "spread": -986,
-    "youth_int": 326,
-    "youth_up": -239,
-    "payout": 0
-   },
-   "class_a": 33.6,
-   "class_b": 21.3,
-   "youth_pct": 7.96,
    "max_dd": 0.0,
+   "t1_month": null,
+   "t2_month": null,
+   "own": {
+    "spread": -1010,
+    "youth_int": 270,
+    "youth_up": -239,
+    "t1": 0
+   },
+   "own_total": -979,
+   "fund": {
+    "t1": 0,
+    "t2": 0
+   },
+   "hf_total": -979,
+   "t2_investor_pct": 33.6,
+   "youth_pct": 7.96,
    "shortfall_no_hedge": 0.0,
    "shortfall": 0.0
   },
   {
    "name": "호황 (연 5%)",
    "mult": 3.45,
-   "hf_eok": -1274,
-   "parts": {
-    "spread": -986,
-    "youth_int": 326,
-    "youth_up": -615,
-    "payout": 0
-   },
-   "class_a": 33.6,
-   "class_b": 21.3,
-   "youth_pct": 20.49,
    "max_dd": 0.0,
+   "t1_month": null,
+   "t2_month": null,
+   "own": {
+    "spread": -1010,
+    "youth_int": 270,
+    "youth_up": -600,
+    "t1": 0
+   },
+   "own_total": -1340,
+   "fund": {
+    "t1": 0,
+    "t2": 0
+   },
+   "hf_total": -1340,
+   "t2_investor_pct": 33.6,
+   "youth_pct": 20.0,
    "shortfall_no_hedge": 0.0,
    "shortfall": 0.0
   },
   {
    "name": "2022년형",
    "mult": 3.45,
-   "hf_eok": -660,
-   "parts": {
-    "spread": -986,
-    "youth_int": 326,
-    "youth_up": 0,
-    "payout": 0
-   },
-   "class_a": 33.6,
-   "class_b": 21.3,
-   "youth_pct": 0,
    "max_dd": 11.4,
+   "t1_month": 11,
+   "t2_month": null,
+   "own": {
+    "spread": -1010,
+    "youth_int": 270,
+    "youth_up": 0,
+    "t1": -2300
+   },
+   "own_total": -3040,
+   "fund": {
+    "t1": 2300,
+    "t2": 0
+   },
+   "hf_total": -740,
+   "t2_investor_pct": 33.6,
+   "youth_pct": 0,
    "shortfall_no_hedge": 0.12,
-   "shortfall": 0.12
+   "shortfall": 0.0
   },
   {
    "name": "1997년형",
    "mult": 3.45,
-   "hf_eok": 3826,
-   "parts": {
-    "spread": -246,
-    "youth_int": 72,
-    "youth_up": 0,
-    "payout": 4000
-   },
-   "class_a": -91.6,
-   "class_b": -44.7,
-   "youth_pct": 0.0,
    "max_dd": 15.1,
+   "t1_month": 7,
+   "t2_month": 8,
+   "own": {
+    "spread": -253,
+    "youth_int": 60,
+    "youth_up": 0,
+    "t1": -2300
+   },
+   "own_total": -2493,
+   "fund": {
+    "t1": 2300,
+    "t2": 4100
+   },
+   "hf_total": 3907,
+   "t2_investor_pct": -91.6,
+   "youth_pct": 0.0,
    "shortfall_no_hedge": 0.62,
-   "shortfall": 0.22
+   "shortfall": 0.0
   },
   {
    "name": "1991년형",
    "mult": 3.45,
-   "hf_eok": 3716,
-   "parts": {
-    "spread": -411,
-    "youth_int": 127,
-    "youth_up": 0,
-    "payout": 4000
-   },
-   "class_a": -86.0,
-   "class_b": -41.1,
-   "youth_pct": 0.0,
    "max_dd": 16.3,
+   "t1_month": 8,
+   "t2_month": 14,
+   "own": {
+    "spread": -421,
+    "youth_int": 105,
+    "youth_up": 0,
+    "t1": -2300
+   },
+   "own_total": -2616,
+   "fund": {
+    "t1": 2300,
+    "t2": 4100
+   },
+   "hf_total": 3784,
+   "t2_investor_pct": -86.0,
+   "youth_pct": 0.0,
    "shortfall_no_hedge": 0.8,
-   "shortfall": 0.4
+   "shortfall": 0.16
   }
  ]
 }

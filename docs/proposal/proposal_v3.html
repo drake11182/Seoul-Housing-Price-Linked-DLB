@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주택가격 하락보장 2층 구조 + 청년 상승노트 — 제안서 v3</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  :root { --navy:#1f4e79; --navy-d:#1d4a72; --row:#f2f6fa; --line:#c9d3de; --ink:#1f2328; --sub:#5b6570;
+          --red:#9e2a2a; --gold:#a87400; --green:#5b8c2a; --purple:#6b4596; }
+  * { box-sizing: border-box; }
+  body { font-family: "Noto Sans KR", "Malgun Gothic", sans-serif; color: var(--ink); font-size: 9.7pt; line-height: 1.55;
+         margin: 0 auto; max-width: 190mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1 { color: var(--navy); font-size: 21pt; margin: 0 0 4px; letter-spacing: -0.3px; }
+  .meta { color: var(--sub); font-size: 9.3pt; margin-bottom: 14px; }
+  h2 { font-size: 15pt; color: var(--navy); border-bottom: 2.5px solid var(--navy); padding-bottom: 5px; margin: 20px 0 10px; }
+  h2 .n { color: #8a96a3; font-weight: 400; margin-right: 4px; }
+  h3 { font-size: 11pt; margin: 14px 0 6px; }
+  h2, h3 { break-after: avoid; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0; padding-left: 22px; } li { margin: 3px 0; }
+  .pb { break-before: page; }
+  .avoid { break-inside: avoid; }
+  .summary { background: #eef3f8; border-left: 6px solid var(--navy); padding: 12px 16px; margin: 10px 0 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0 12px; }
+  .kpi { border: 1px solid var(--line); border-top: 4px solid var(--navy); padding: 8px 10px; background: #fafcfe; }
+  .kpi b { display: block; font-size: 15.5pt; color: var(--navy); line-height: 1.25; }
+  .kpi span { font-size: 8.4pt; color: var(--sub); line-height: 1.4; display: block; margin-top: 3px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 10px; font-size: 9.1pt; break-inside: avoid; }
+  th { background: var(--navy-d); color: #fff; font-weight: 700; padding: 7px 8px; border: 1px solid #fff; text-align: center; }
+  td { border: 1px solid var(--line); padding: 5px 7px; vertical-align: top; background: #fff; }
+  tr:nth-child(even) td { background: var(--row); }
+  td.l { font-weight: 700; background: #e6edf5 !important; }
+  td.r, th.r { text-align: right; } td.c { text-align: center; }
+  tr.hl td { background: #fdf1e4 !important; font-weight: 700; }
+  .note { font-size: 8.6pt; color: var(--sub); margin: 4px 0 10px; }
+  .box { padding: 10px 14px; margin: 12px 0; break-inside: avoid; }
+  .box.green { background: #eff5e9; border-left: 5px solid var(--green); }
+  .box.red { background: #f9ecec; border-left: 5px solid #c0504d; }
+  .box.blue { background: #eef3f8; border-left: 5px solid var(--navy); }
+  .box.gold { background: #fdf6e3; border-left: 5px solid #c8a038; }
+  figure { margin: 10px 0 12px; break-inside: avoid; }
+  figure img { width: 100%; display: block; }
+  figcaption { font-size: 8.6pt; color: var(--sub); margin-top: 4px; }
+  .toc { columns: 2; font-size: 10pt; margin: 8px 0; } .toc li { margin: 2px 0; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 9px; color: #fff; font-size: 8.4pt; font-weight: 700; }
+  .hi { background: #9e2a2a; } .mid { background: #b8860b; } .lo { background: #3b7d3b; } .ml { background: #2f5d8a; }
+  .st { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 8pt; font-weight: 700; }
+  .s-ok { background: #e3f1e0; color: #2f6b2a; } .s-est { background: #fdf1d6; color: #8a6200; } .s-as { background: #f6e1e1; color: #8a2a2a; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .src { font-size: 8.2pt; color: var(--sub); line-height: 1.5; margin-top: 14px; }
+  .chg { color: var(--red); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<h1>주택가격 하락보장 2층 구조 + 청년 상승노트</h1>
+<div class="meta">상품 구조 및 참여자별 제안서 (1회차, 가칭 H-Shield 2027-1) · v3 작성일 2026-12-02 · HF 공시값(2025년 말)과 HF 기준 손실곡선으로 재계산 · 모든 확률·비용은 공개 자료 기반 모형 추정치이며 주금공 공식 수치가 아님 · 법률 사항은 법률 자문이 아님</div>
+
+<div class="summary"><b>한 문단 요약</b> — 주택연금 보증계정(주연보)은 집값이 떨어지면 미래 손실이 커지는 계정입니다. 손실을 바로 반영해 보면, KB 전국 아파트 지수가 <b>약 10.5%</b> 떨어질 때 법정 운용배수 30배의 여유(1.1조)를 다 씁니다. 이 상품은 보장금을 두 층으로 나눠, 하락이 시작되는 지점부터 돈이 들어오게 합니다. <b>T1</b>은 9.5% 하락(1개월 확인) 시 주금공 <b>고유계정</b>이 주연보에 0.23조를 출연하는 약정이고, <b>T2</b>는 12% 하락(2개월 연속 확인) 시 해외 ILS 투자자(0.3조 노트)와 재보험사·은행(0.11조 지수 파생)이 0.41조를 지급하는 시장 보장입니다. 정부 출연 없이 외환위기급(15.1%) 하락까지 30배를 지킵니다. 비용 일부는 <b>청년 상승노트</b>(0.3조, 원금 보장, 3년 상승분 × 1.3배, 상한 20%)의 이자로 충당합니다.</div>
+
+<div class="kpis">
+  <div class="kpi"><b>0.64조원</b><span>보장 규모: T1 고유계정 0.23조 + T2 시장 0.41조</span></div>
+  <div class="kpi"><b>10.5% → 15.2%</b><span>법정 30배를 지키는 하락 폭 (경제적 손실 기준)</span></div>
+  <div class="kpi"><b>9.0% → 3.6%</b><span>3년 내 결산 시점 30배 위반 확률 (보수 모형 12.7% → 7.1%)</span></div>
+  <div class="kpi"><b>연 154~247억</b><span>주금공 기간 중 현금 지출 (T2 스프레드 244~337억 − 청년 이자 90억)</span></div>
+</div>
+
+<h3>참여자별 핵심 제안</h3>
+<table>
+<tr><th style="width:22%">대상</th><th>무엇을 얻는가</th><th style="width:30%">무엇을 감수하는가</th></tr>
+<tr><td class="l">주금공 경영진·이사회</td><td>하락 초기(9.5%)부터 주연보에 돈이 들어가, 외환위기급 하락까지 법정 30배를 지킵니다. 3년 내 결산 시점 위반 확률이 9.0%에서 3.6%로 줄어듭니다.</td><td>T2 스프레드 연 244~337억, 고유계정이 3년 내 약 12% 확률로 0.23조 출연 (기대 부담 연 약 94억)</td></tr>
+<tr><td class="l">금융위원회·기재부</td><td><b>정부 출연 없이</b> 공사 자체 재원과 시장 자금으로 주택연금 계정의 꼬리 위험을 미리 덜어 냅니다. 청년 자산형성과 고령층 주택연금 안정을 한 구조로 묶습니다.</td><td>유권해석·승인 (고유계정의 보장 매수와 조건부 출연, 청년 상승분 지급 근거)</td></tr>
+<tr><td class="l">T2-ILS (해외 ILS 펀드)</td><td>쿠폰 연 9.0~11.2%(달러 기준 10.1~12.4%), 기대손실 대비 2.5~3.45배. 미국 재해와 상관이 없는 아시아 주택 위험입니다.</td><td>3년 내 약 7% 확률로 원금 전액 손실</td></tr>
+<tr><td class="l">T2-파생 (재보험사·은행)</td><td>같은 트리거·같은 스프레드의 지수 연동 스왑. 노트를 사지 않고도 같은 위험을 인수할 수 있습니다.</td><td>3년 내 약 7% 확률로 0.11조 지급</td></tr>
+<tr><td class="l">청년 (중개형 ISA)</td><td>원금 100% 보장. 3년간 집값이 오르면 상승률의 1.3배(최대 20%)를 받습니다. 최대 수익이 20%라 원금 1,000만원까지는 수익 전액이 ISA 비과세 한도 안입니다.</td><td>집값이 3년간 8.7% 미만으로 오르면 예금보다 수익이 낮음 (기회비용)</td></tr>
+</table>
+
+<ol class="toc">
+<li>왜 필요한가</li><li>상품 구조</li><li>주요 조건 (텀시트)</li><li>위험 분석: 얼마나 자주 발동하나</li><li>주금공을 위한 근거</li><li>T2-ILS 투자 제안</li><li>T2-지수 파생 제안</li><li>청년 노트 제안</li><li>시나리오별 손익</li><li>모집 가능성</li><li>법적·제도 경로</li><li>SPV 운용 방안</li><li>위험 요인과 대응</li><li>예상 질문과 답변</li><li>추진 일정과 다음 단계</li><li>부록: 가정 지도, 민감도, 변경 내역</li>
+</ol>
+
+<!-- 1 -->
+<h2 class="pb"><span class="n">1.</span> 왜 필요한가</h2>
+<p><b>주택연금 보증계정은 집값에 가장 민감한 계정입니다.</b> 2025년 말 주연보의 연금지급잔액은 14조 894억, 기본재산은 1조 5,670억으로 운용배수는 9.0배입니다(HF 「2026 통합보고서」 p.111). 법은 보증 규모를 "기본재산 + 적립금"의 40배 이내에서 시행령으로 정하게 하고, 시행령은 30배로 정합니다(공사법 제43조의9, 시행령 제28조의8). 주택연금은 집을 담보로 평생 연금을 주기 때문에, 집값이 떨어지면 미래 손실이 커지고 손실이 반영되는 만큼 기본재산이 줄어 운용배수가 올라갑니다.</p>
+<ul>
+<li><b>여유는 약 1.1조입니다.</b> 30배까지 남은 손실 여유는 1.567 − 14.09 ÷ 30 = 1.097조입니다.</li>
+<li><b>약 10.5% 하락에서 그 여유를 다 씁니다</b>(경제적 손실 기준). 집값 하락으로 늘어난 미래 손실을 바로 반영한다고 보면, 3년 안에 전국 아파트 지수가 약 10.5% 떨어질 때 30배를 넘습니다. 주금공 내부 적정기준 15.4배는 약 6.7% 하락에서 넘습니다.</li>
+<li><b>이 기준은 실제 장부 판정보다 빠릅니다.</b> 실제 법정 배수는 장부(충당부채) 기준이라 손실이 천천히 반영됩니다. 2022년 하락기에도 실제 운용배수는 10.1배였습니다. 이 제안서의 위반선은 "법정 한도의 경제적 선행 지표"이며, 주금공이 함께 공시하는 주택연금 자본비율(2025년 말 182%, 최소기준 100%)을 보조 지표로 함께 봅니다.</li>
+<li><b>최근 하락도 이 선을 넘었습니다.</b> 2022년 6월 고점 이후 3년 안에 지수는 최대 11.4% 떨어졌습니다. 같은 기준으로는 위반선을 넘어 약 0.12조가 부족했을 수준입니다(그림 2).</li>
+<li><b>한도에 다가가면 가장 필요한 때 공급을 줄여야 합니다.</b> 주택연금 신규 가입은 집값이 꺾인 시기에 오히려 늘었습니다(2021년 10,805건 → 2022년 14,580건 → 2023년 14,885건). 2023년 HUG는 보증배수가 법정 한도 60배를 넘을 것으로 예상되자 시행령을 고쳐 한도를 70배로 늘렸습니다.</li>
+<li><b>정부 손실보전은 사후 장치입니다.</b> 공사법 제59조⑤에 따라 결산 손실이 적립금을 넘으면 정부가 보전합니다. 연금 지급은 이것으로 보장되지만, 보전은 결산 뒤 예산 절차를 거치므로 그 사이 신규 보증 여력은 한도에 묶입니다. 이 상품은 <b>한도 여유를 하락 초기에 미리 확보</b>하는 장치입니다.</li>
+</ul>
+<div class="box green"><b>설계 원칙</b> — ① 하락이 시작되는 지점(위반선 앞)에서 돈이 들어오게 ② 자주 오는 앞 구간은 공사가 스스로 지고(T1), 드물고 큰 뒤 구간만 시장에 넘겨(T2) 위험 프리미엄을 아끼고 ③ 발동하면 바로 지급해 회계 손실보다 현금이 먼저 오게 ④ 정부 출연 없이 공사 재원과 시장 자금으로 ⑤ 비용 일부는 청년 노트 이자로 충당합니다.</div>
+
+<!-- 2 -->
+<h2 class="pb"><span class="n">2.</span> 상품 구조</h2>
+<figure>
+<svg viewBox="0 0 820 390" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="11">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker>
+    <marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0504d"/></marker>
+    <marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f4e79"/></marker>
+    <marker id="arG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b8c2a"/></marker>
+    <marker id="arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b4596"/></marker>
+  </defs>
+  <text x="410" y="13" text-anchor="middle" fill="#333">기초지수: KB 전국 아파트 매매가격지수 (월간, 최초 공표치) · 만기 3년 · 기준: 발행월 직전 지수</text>
+  <!-- 증권사 -->
+  <rect x="10" y="28" width="205" height="66" rx="7" fill="#eff5e9" stroke="#5b8c2a" stroke-width="1.6"/>
+  <text x="112" y="50" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3f6b1a">증권사 · 청년 노트 0.3조</text>
+  <text x="112" y="68" text-anchor="middle" font-size="10.3">원금보장 DLB · 중개형 ISA</text>
+  <text x="112" y="85" text-anchor="middle" font-size="10.3">상승률 × 1.3, 상한 20%</text>
+  <!-- 고유계정 -->
+  <rect x="10" y="150" width="205" height="92" rx="7" fill="#e8eef6" stroke="#1f4e79" stroke-width="1.8"/>
+  <text x="112" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#1f4e79">주금공 고유계정</text>
+  <text x="112" y="192" text-anchor="middle" font-size="10.3">T2 보장 매수자 (스프레드 지급)</text>
+  <text x="112" y="209" text-anchor="middle" font-size="10.3">T1 조건부 출연 약정 0.23조</text>
+  <text x="112" y="226" text-anchor="middle" font-size="10.3">청년 이자 수령 · 상승분 지급</text>
+  <!-- 주연보 -->
+  <rect x="10" y="300" width="205" height="74" rx="7" fill="#e8eef6" stroke="#1f4e79" stroke-width="1.8"/>
+  <text x="112" y="323" text-anchor="middle" font-size="13" font-weight="700" fill="#1f4e79">주연보 (주택연금 계정)</text>
+  <text x="112" y="343" text-anchor="middle" font-size="10.3">보장금 수령 → 기본재산</text>
+  <text x="112" y="360" text-anchor="middle" font-size="10.3">법정 30배 여유 확보</text>
+  <!-- SPV -->
+  <rect x="305" y="28" width="215" height="112" rx="7" fill="#fff" stroke="#1f4e79" stroke-width="1.8"/>
+  <text x="412" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#1f4e79">SPV (역외) · T2-ILS 0.3조</text>
+  <text x="412" y="73" text-anchor="middle" font-size="10.3">12% 하락 · 2개월 연속 확인</text>
+  <text x="412" y="91" text-anchor="middle" font-size="10.3">발동 시 원금 100% 지급 후 종료</text>
+  <text x="412" y="109" text-anchor="middle" font-size="10.3">쿠폰 분기 지급</text>
+  <text x="412" y="127" text-anchor="middle" font-size="10" fill="#666">쿠폰 약 9.0~11.2% (달러 10.1~12.4%)</text>
+  <!-- 파생 -->
+  <rect x="305" y="200" width="215" height="72" rx="7" fill="#fdf5e0" stroke="#b8860b" stroke-width="1.6"/>
+  <text x="412" y="222" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8a6200">재보험사·은행 · T2-파생</text>
+  <text x="412" y="241" text-anchor="middle" font-size="10.3">0.11조 지수 연동 스왑 (ISDA)</text>
+  <text x="412" y="259" text-anchor="middle" font-size="10.3">같은 트리거 · 같은 스프레드</text>
+  <!-- ILS 투자자 -->
+  <rect x="615" y="28" width="195" height="62" rx="7" fill="#fbeaea" stroke="#9e2a2a" stroke-width="1.6"/>
+  <text x="712" y="52" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9e2a2a">해외 ILS 투자자</text>
+  <text x="712" y="72" text-anchor="middle" font-size="10.3">캣본드 펀드 · 144A/Reg S</text>
+  <!-- 담보 -->
+  <rect x="615" y="112" width="195" height="56" rx="7" fill="#f4f5f7" stroke="#888" stroke-width="1.2"/>
+  <text x="712" y="135" text-anchor="middle" font-weight="700">담보 신탁 0.3조</text>
+  <text x="712" y="154" text-anchor="middle" font-size="10.3">미 국채 MMF</text>
+  <!-- arrows: 증권사 <-> 고유계정 -->
+  <line x1="70" y1="96" x2="70" y2="148" stroke="#5b8c2a" stroke-dasharray="5,4" marker-end="url(#arG)"/>
+  <text x="64" y="118" text-anchor="end" fill="#3f6b1a" font-size="9.5">③ 노트 이자</text>
+  <text x="64" y="131" text-anchor="end" fill="#3f6b1a" font-size="9.5">연 약 90억</text>
+  <line x1="150" y1="148" x2="150" y2="96" stroke="#5b8c2a" stroke-width="1.8" marker-end="url(#arG)"/>
+  <text x="157" y="118" fill="#3f6b1a" font-size="9.5">④ 만기</text>
+  <text x="157" y="131" fill="#3f6b1a" font-size="9.5">상승분</text>
+  <!-- 고유계정 -> 주연보 T1 -->
+  <line x1="112" y1="244" x2="112" y2="298" stroke="#6b4596" stroke-width="2.4" marker-end="url(#arP)"/>
+  <text x="120" y="266" fill="#6b4596" font-weight="700" font-size="10.5">① T1 0.23조</text>
+  <text x="120" y="282" fill="#6b4596" font-size="9.5">9.5% 하락·1개월 확인</text>
+  <!-- 고유계정 -> SPV, 파생 spreads -->
+  <line x1="217" y1="168" x2="303" y2="112" stroke="#444" stroke-dasharray="5,4" marker-end="url(#ar)"/>
+  <text x="236" y="128" fill="#1f4e79" font-size="9.5">스프레드(분기)</text>
+  <line x1="217" y1="215" x2="303" y2="228" stroke="#444" stroke-dasharray="5,4" marker-end="url(#ar)"/>
+  <text x="232" y="207" fill="#1f4e79" font-size="9.5">스프레드</text>
+  <!-- SPV, 파생 -> 주연보 -->
+  <path d="M 330 142 C 300 260, 260 300, 218 318" fill="none" stroke="#c0504d" stroke-width="2.2" marker-end="url(#arR)"/>
+  <text x="262" y="300" fill="#c0504d" font-weight="700" font-size="10">② T2 0.3조</text>
+  <line x1="330" y1="274" x2="218" y2="350" stroke="#c0504d" stroke-width="2.2" marker-end="url(#arR)"/>
+  <text x="285" y="345" fill="#c0504d" font-weight="700" font-size="10">② T2 0.11조</text>
+  <text x="285" y="360" fill="#c0504d" font-size="9.3">12% 하락·2개월</text>
+  <!-- ILS <-> SPV -->
+  <line x1="613" y1="45" x2="522" y2="45" stroke="#444" marker-end="url(#ar)"/>
+  <text x="567" y="40" text-anchor="middle" font-size="9.5">원금</text>
+  <line x1="522" y1="75" x2="613" y2="75" stroke="#1f4e79" stroke-dasharray="5,4" marker-end="url(#arB)"/>
+  <text x="567" y="88" text-anchor="middle" fill="#1f4e79" font-size="9.5">쿠폰</text>
+  <!-- SPV <-> 담보 -->
+  <line x1="522" y1="112" x2="613" y2="132" stroke="#444" marker-end="url(#ar)"/>
+  <line x1="613" y1="152" x2="522" y2="132" stroke="#1f4e79" stroke-dasharray="5,4" marker-end="url(#arB)"/>
+  <text x="567" y="168" text-anchor="middle" fill="#1f4e79" font-size="9.5">담보 이자</text>
+</svg>
+<figcaption>그림 1. 구조. 평소에는 고유계정이 T2 스프레드를 내고 청년 노트 이자를 받습니다. ① 9.5% 하락(1개월 확인) 시 고유계정이 주연보에 0.23조를 출연합니다. ② 12% 하락(2개월 연속 확인) 시 SPV가 ILS 노트 원금 0.3조를, 재보험사·은행이 0.11조를 주연보에 지급하고 계약을 끝냅니다. 같은 날 청년 노트도 원금을 돌려주고 끝납니다. ③ 청년 노트 이자는 증권사가 공사에 직접 넘깁니다. ④ T2가 발동하지 않고 만기에 지수가 올랐으면 공사가 상승분 × 1.3배(최대 20%)를 지급합니다.</figcaption>
+</figure>
+
+<h3>돈의 흐름과 비용 (평시, 1년 기준, 억원)</h3>
+<table>
+<tr><th>항목</th><th style="width:17%">기준 가격<br>(배수 2.5배)</th><th style="width:17%">첫 발행 가격<br>(배수 3.45배)</th><th style="width:27%">비고</th></tr>
+<tr><td>T2-ILS 스프레드 (0.3조 × 5.95% / 8.21%)</td><td class="r">−179</td><td class="r">−246</td><td rowspan="2">고유계정이 부담. 스프레드 = 배수 × 연 기대손실 2.38%</td></tr>
+<tr><td>T2-파생 스프레드 (0.11조 × 같은 스프레드)</td><td class="r">−65</td><td class="r">−90</td></tr>
+<tr><td>청년 노트 이자 유입 (0.3조 × 단기금리 3.0%)</td><td class="r">+90</td><td class="r">+90</td><td>증권사 → 고유계정</td></tr>
+<tr class="hl"><td>기간 중 주금공 현금 지출</td><td class="r">−154</td><td class="r">−247</td><td></td></tr>
+<tr><td>청년 상승분 기대 지급 (만기, 연 환산)</td><td class="r">−87</td><td class="r">−87</td><td>상승분 기대값 3년 8.7%</td></tr>
+<tr class="hl"><td>주금공 경제적 비용</td><td class="r">−241</td><td class="r">−334</td><td></td></tr>
+<tr><td>— 그중 T2 기대 보장금 (2.38% × 0.41조)</td><td class="r">+98</td><td class="r">+98</td><td>평균적으로 돌려받는 몫</td></tr>
+<tr><td>— 순 위험이전 비용 (스프레드 − 기대 보장금)</td><td class="r">−146</td><td class="r">−239</td><td>시장에 내는 위험 프리미엄</td></tr>
+<tr><td>참고: T1 고유계정 기대 출연 (12.3% × 0.23조 ÷ 3년)</td><td class="r">약 94</td><td class="r">약 94</td><td>발동 전 현금 없음. 공사 전체로는 계정 간 이전</td></tr>
+</table>
+<p class="note">스프레드 합계는 반올림 전 값으로 244.1억(2.5배), 336.7억(3.45배)입니다. 담보 이자(0.3조 × 달러 4.17% ≈ 125억)는 투자자 쿠폰으로 그대로 넘어가 주금공 비용이 아닙니다. <b>왜 두 층인가</b>: 9.5% 구간은 3년 내 발동 확률이 약 12%로 자주 오는 위험이라, 시장에 팔면 배수가 붙어 비쌉니다(모두 시장에 넘기면 연 484~668억). 자주 오는 앞 구간은 공사가 스스로 지고, 드물고 큰 12% 구간만 시장에 넘기면 같은 효과를 절반 비용으로 얻습니다.</p>
+
+<!-- 3 -->
+<h2 class="pb"><span class="n">3.</span> 주요 조건 (텀시트 초안)</h2>
+<h3>층별 조건</h3>
+<table>
+<tr><th style="width:15%">항목</th><th>T1 고유계정 조건부 출연</th><th>T2-ILS 하락보장 증권</th><th>T2-지수 파생 계약</th><th>청년 상승노트</th></tr>
+<tr><td class="l">규모</td><td>0.23조</td><td>0.3조 (약 2.1억 달러)</td><td>0.11조</td><td>0.3조 (1인 최소 100만원)</td></tr>
+<tr><td class="l">트리거</td><td>9.5% 하락, <b>1개월 확인</b></td><td colspan="2">12% 하락, 2개월 연속 확인</td><td>T2 발동 시 원금 즉시 상환</td></tr>
+<tr><td class="l">지급·손익</td><td>고유계정이 0.23조를 주연보 기본재산에 출연</td><td>원금 100% 주연보 지급 후 종료</td><td>0.11조 지급 후 종료</td><td>만기 max(0, min(1.3 × 3년 상승률, 20%)), 원금 100% 보장</td></tr>
+<tr><td class="l">3년 발동확률 (기본 / 보수)</td><td>12.3% / 16.0%</td><td colspan="2">7.0% / 11.2%</td><td>조기상환 7.0% / 11.2%</td></tr>
+<tr><td class="l">가격</td><td>스프레드 없음 (기대 부담 연 약 94억, 발동 전 현금 없음)</td><td>연 기대손실 2.38%, 스프레드 5.95~8.21%p (배수 2.5~3.45). 쿠폰 원화 9.0~11.2%, 달러 10.1~12.4%</td><td>T2-ILS와 같은 스프레드</td><td>이자는 단기금리 연동(약 3.0%)으로 증권사가 공사에 이전</td></tr>
+<tr><td class="l">상대방</td><td>공사 내부 (이사회 의결)</td><td>캣본드 펀드, 재보험사 (144A / Reg S)</td><td>모기지 신용 경험 재보험사·은행</td><td>청년 (중개형 ISA, 만 19~34세 우선 배정)</td></tr>
+<tr><td class="l">근거·비고</td><td>공사법 제59조의3 ① 3호("그 밖의 자" 출연) 해석, 유권해석 필요</td><td>역외 SPV, 미 국채 MMF 담보 신탁, 분기 쿠폰, 독립 계산대리인</td><td>ISDA + CSA(담보 교환). 주금공은 보험사가 아니어서 재보험 대신 파생</td><td>증권사 발행 원금보장 DLB. 상승분 지급 근거가 최대 법적 쟁점</td></tr>
+</table>
+<h3>공통 조건</h3>
+<table>
+<tr><th style="width:18%">항목</th><th>조건</th></tr>
+<tr><td class="l">기초지수</td><td>KB 전국 아파트 매매가격지수 (월간, <b>최초 공표치</b> 사용, 사후 수정 반영 안 함)</td></tr>
+<tr><td class="l">대체지수</td><td>KB 지수 공표 중단·산식 중대 변경 시 한국부동산원 전국 아파트 매매가격지수로 대체 (연결 계수 사전 확정)</td></tr>
+<tr><td class="l">기준 수준</td><td>발행월 직전 공표된 지수. T1·T2·청년 노트 모두 같은 기준</td></tr>
+<tr><td class="l">발동 시</td><td>확정 후 10영업일 안에 지급. T2는 담보를 현금화해 지급하고 계약 종료</td></tr>
+<tr><td class="l">만기</td><td>3년 (최종 지수 확인을 위한 연장 기간 최대 2개월)</td></tr>
+<tr><td class="l">쿠폰 (T2)</td><td>분기 지급, 담보 수익률 + 스프레드. 발동한 분기까지 지급. 달러 담보 수익률은 미 단기국채(2026년 9월 캣본드 담보 수익률 4.17%) 기준</td></tr>
+<tr><td class="l">가격 상한</td><td>배수 3.45배 이내 (T2 스프레드 연 약 337억 이내). 넘으면 규모 축소 또는 발행 연기</td></tr>
+<tr><td class="l">계산대리인</td><td>독립 기관 (글로벌 은행 또는 신탁사). 월간 지수 확인서를 공사·투자자·파생 상대방·증권사에 동시 통지</td></tr>
+<tr><td class="l">위험 산정</td><td>독립 모델링 기관이 발동 확률·기대손실 산정, 투자설명서에 40년 지수 자료 첨부</td></tr>
+<tr><td class="l">투자자 자격</td><td>해외: 적격기관투자자 (Rule 144A / Reg S). 국내 기관 참여는 2회차 이후 검토</td></tr>
+<tr><td class="l">정보 공개</td><td>월간 지수 보고, 분기 투자자 보고서 (지수 경로, 트리거까지 남은 거리)</td></tr>
+</table>
+
+<!-- 4 -->
+<h2><span class="n">4.</span> 위험 분석: 얼마나 자주 발동하나</h2>
+<h3>모형</h3>
+<ul>
+<li><b>자료</b>: KB 전국 아파트 월간 지수 1986년 1월~2026년 10월 (490개월)</li>
+<li><b>모형</b>: 월간 로그 변화율의 AR(2) 모형(관성을 반영) + 12개월 블록 부트스트랩(실제 충격의 뭉침을 보존), 30만 개 경로</li>
+<li><b>추세</b>: 연 2.0% 상승 (기하평균 기준)</li>
+<li><b>변동성</b>: 전체 자료를 쓰되 최근 자료에 더 큰 가중치 (반감기 10년). 비교용으로 균등 가중치(보수 모형)도 함께 제시</li>
+<li><b>출발점</b>: 최근 두 달의 실제 변화율에서 시작 (2026년 10월 지수 103.42)</li>
+</ul>
+<table>
+<tr><th>지표</th><th style="width:24%">기본 모형 (최근 가중)</th><th style="width:24%">보수 모형 (균등 가중)</th></tr>
+<tr><td>T1 3년 내 발동 확률 (9.5%, 1개월 확인)</td><td class="r"><b>12.3%</b></td><td class="r"><b>16.0%</b></td></tr>
+<tr><td>— 1년차 / 2년차 / 3년차</td><td class="r">3.7% / 4.8% / 3.8%</td><td class="r">5.4% / 5.7% / 4.9%</td></tr>
+<tr><td>T2 3년 내 발동 확률 (12%, 2개월 확인)</td><td class="r"><b>7.0%</b></td><td class="r"><b>11.2%</b></td></tr>
+<tr><td>— 1년차 / 2년차 / 3년차</td><td class="r">0.7% / 3.2% / 3.1%</td><td class="r">2.1% / 5.1% / 3.9%</td></tr>
+<tr><td>발동 시 평균 시점 (T1 / T2)</td><td class="r">1.6년 차 / 1.9년 차</td><td class="r">1.6년 차 / 1.7년 차</td></tr>
+<tr><td>T2 투자자 평균 노출 기간</td><td class="r">2.92년</td><td class="r">2.86년</td></tr>
+<tr><td>T2 연 기대손실</td><td class="r">2.38%</td><td class="r">3.92%</td></tr>
+<tr><td>3년 내 최대 하락이 11% / 14% / 16% / 20% 이상일 확률</td><td class="r">9.1% / 4.5% / 2.7% / 1.1%</td><td class="r">13.5% / 8.4% / 5.4% / 2.1%</td></tr>
+<tr><td>3년 후 지수 중앙값 (5%~95% 구간)</td><td class="r">+5.3% (−12.3% ~ +32.0%)</td><td class="r">+5.2% (−14.8% ~ +37.8%)</td></tr>
+</table>
+<p class="note">연 기대손실 = 발동 확률 × 손실률 ÷ 평균 노출 기간. 반올림하지 않은 발동 확률(6.96%, 11.20%)로 계산합니다.</p>
+
+<h3>과거 40년 검증</h3>
+<figure><img src="../figures/ab_hist.png" alt="과거 발행 구간별 3년 내 최대 하락률">
+<figcaption>그림 2. 매달 이 상품을 발행했다고 가정할 때, 발행 후 3년 안에 나온 최대 하락률. 보라색 선(9.5%)을 넘으면 T1, 빨간 선(12%)을 2개월 연속 넘으면 T2가 발동합니다. 노란 점선은 경제적 손실 기준 30배 위반선, 초록 점선은 T1+T2를 모두 받은 뒤의 방어선입니다.</figcaption></figure>
+<ul>
+<li>1986년 이후 3년 구간 454개 중 <b>T2는 20개(4.4%)</b>가 발동했습니다. 모두 1991년 발행분(최대 16.3% 하락)과 1997~98년 발행분(외환위기, 최대 15.1%)입니다.</li>
+<li><b>T1은 40개(8.8%)</b>가 발동했습니다. 1991년, 1996~98년, 2021~22년 발행분입니다. 2022년 고점 발행분(최대 11.4%)에서는 T1만 발동해 위반선 초과분(약 0.12조)을 메웠을 것입니다.</li>
+<li>같은 기간 3년 내 최대 하락이 위반선(10.5%)을 넘은 구간은 32개이고, 모두 그 전에 T1(9.5%)이 발동합니다. 2008년 금융위기 때 전국 아파트는 3년 안에 최대 2.7%만 떨어져 어느 층도 발동하지 않았습니다.</li>
+<li>T2의 과거 빈도(4.4%)는 기본 모형(7.0%)보다 낮습니다. 모형 확률이 과거보다 높게 나온다는 뜻이고, 투자자에게는 "모형 확률이 과장되지 않았다"는 근거가 됩니다.</li>
+</ul>
+<div class="box red"><b>모형의 한계</b> — 40년 동안 큰 하락은 두 번뿐이라 꼬리 확률의 오차가 큽니다. 그래서 두 가지 가중치로 범위를 제시하고, 투자자는 보수 모형 쪽 가격을 요구할 수 있습니다. 범위를 공개하고 가격 상한으로 관리하는 편이 신뢰를 얻습니다.</div>
+
+<!-- 5 -->
+<h2 class="pb"><span class="n">5.</span> 주금공을 위한 근거</h2>
+<h3>5-1. 효과: 법정 한도 방어</h3>
+<figure><img src="../figures/ab_short.png" alt="하락 폭별 법정 30배 대비 부족분">
+<figcaption>그림 3. 3년 하락 폭별로 주연보가 법정 30배를 지키려면 부족한 금액(경제적 손실 기준, HF 기준 손실곡선). 파란 면적이 보장이 메우는 부분입니다. T1이 위반선(10.5%)보다 앞인 9.5%에서 들어와 위반 구간 전체를 덮고, 15.2%까지는 부족분이 0입니다.</figcaption></figure>
+<table>
+<tr><th>지표</th><th style="width:16%">보장 없음</th><th style="width:20%">원안 (12% 단일 0.4조)</th><th style="width:20%">v3 (T1 + T2)</th></tr>
+<tr><td>법정 30배를 지키는 하락 폭</td><td class="r">10.5%</td><td class="r">13.5%</td><td class="r"><b>15.2%</b></td></tr>
+<tr class="hl"><td>3년 내 <b>결산 시점</b> 위반 확률 (기본 모형)</td><td class="r">9.0%</td><td class="r">7.8%</td><td class="r"><b>3.6%</b></td></tr>
+<tr><td>3년 내 결산 시점 위반 확률 (보수 모형)</td><td class="r">12.7%</td><td class="r">11.7%</td><td class="r"><b>7.1%</b></td></tr>
+<tr><td>보장 후 남는 위반 확률 (기본 / 보수)</td><td class="r">10.3% / 14.3%</td><td class="r">8.4% / 12.1%</td><td class="r">3.4% / 6.7%</td></tr>
+<tr><td>3년 중 한 번이라도 위반 (기본 / 보수)</td><td class="r">10.3% / 14.3%</td><td class="r">10.3% / 14.3%</td><td class="r">6.8% / 11.5%</td></tr>
+<tr><td>2022년형(11.4%) 부족분</td><td class="r">0.12조</td><td class="r">0.12조</td><td class="r"><b>0</b></td></tr>
+<tr><td>1997년형(15.1%) 부족분</td><td class="r">0.62조</td><td class="r">0.22조</td><td class="r"><b>0</b></td></tr>
+<tr><td>1991년형(16.3%) 부족분</td><td class="r">0.80조</td><td class="r">0.40조</td><td class="r"><b>0.16조</b></td></tr>
+<tr><td>주금공 연 비용 (스프레드, 기준 / 첫 발행)</td><td class="r">—</td><td class="r">238 / 329억</td><td class="r">244 / 337억</td></tr>
+</table>
+<p class="note"><b>세 가지 위반 확률</b>: "결산 시점"은 매년 결산(발행 후 12·24·36개월 차)에 30배를 넘어 있는 확률로, 장부로 판정하는 실제 법정 배수에 가장 가깝습니다. "보장 후 남는 위반"은 받을 보장금을 다 받은 뒤에도 모자라는 경로, "한 번이라도"는 3년 중 어느 한 달이라도 넘는 경로입니다. 보장금은 확인 후 약 0.5개월 뒤 도착한다고 보았고, 급락기에는 T1 확인 전에 위반선을 잠시 지날 수 있어 "한 번이라도" 값이 더 높습니다(위반 시 평균 미지급 기간 약 1.9개월). 원안(12% 단일)은 트리거가 위반선보다 뒤라 "한 번이라도" 기준 효과가 없습니다.</p>
+<p class="note">모든 위반 판정은 손실을 바로 반영하는 경제적 손실 기준입니다. 실제 장부는 손실을 점진적으로 반영하므로 실제 위반은 더 늦게, 더 드물게 옵니다.</p>
+
+<h3>5-2. 주금공이 얻는 것</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:22%">이득</th><th>내용</th></tr>
+<tr><td class="c">1</td><td class="l">외환위기급까지 한도 방어</td><td>결산 시점 위반 확률 9.0% → 3.6%(보수 12.7% → 7.1%). 1997년형(15.1%) 하락에서도 부족분이 0이고, 1991년형(16.3%)에서도 0.80조 → 0.16조로 줄어 순수입 약 6개월분이면 회복합니다.</td></tr>
+<tr><td class="c">2</td><td class="l">하락 초기에 들어오는 돈</td><td>T1은 9.5% 하락 1개월 확인 뒤 바로 출연됩니다. 위반선(10.5%)보다 앞이라, 충당부채가 결산에 반영되기 전에 기본재산이 먼저 늘어납니다.</td></tr>
+<tr><td class="c">3</td><td class="l">하락기에 주택연금 공급 유지</td><td>가입 수요가 몰리는 하락기에 신규 보증을 줄이지 않아도 됩니다. 고령층에게 "집값이 떨어져도 주택연금은 계속된다"는 신호가 됩니다.</td></tr>
+<tr><td class="c">4</td><td class="l">정부 출연 없이</td><td>사후 정부 손실보전(제59조⑤)이나 시행령 한도 상향에 기대지 않고, 공사 재원(T1)과 시장 자금(T2)으로 미리 확정합니다.</td></tr>
+<tr><td class="c">5</td><td class="l">비용 효율</td><td>자주 오는 앞 구간은 공사가 지고 드문 구간만 시장에 넘겨, 두 층을 모두 시장에 파는 경우(연 484억) 대비 스프레드가 절반입니다. 결산 시점 위반 확률 1%p를 낮추는 데 드는 연 스프레드는 약 45억입니다(원안 약 200억).</td></tr>
+<tr><td class="c">6</td><td class="l">자연 헤지 구조</td><td>청년에게 상승분을 주는 때는 집값이 오른 때이고, 그때는 주택연금 손실이 줄어 장부가 가장 좋습니다. 집값이 떨어지면 상승분 지급은 0이고 보장금이 들어옵니다.</td></tr>
+<tr><td class="c">7</td><td class="l">독립적인 위험 가격</td><td>투자자가 매기는 T2 스프레드가 주금공 주택가격 위험에 대한 외부 시장 평가가 됩니다. 미국 정부지원기관(GSE)의 신용위험이전(CRT)처럼 위험관리 수준을 시장에 보여주는 장치입니다.</td></tr>
+</table>
+
+<h3>5-3. 비용은 감당할 만한가</h3>
+<table>
+<tr><th>항목</th><th style="width:18%">기준 (2.5배)</th><th style="width:18%">첫 발행 (3.45배)</th></tr>
+<tr><td>T2 스프레드 (연)</td><td class="r">244억</td><td class="r">337억</td></tr>
+<tr><td>— 그중 T2 기대 보장금</td><td class="r">약 98억</td><td class="r">약 98억</td></tr>
+<tr><td>— 순 위험이전 비용</td><td class="r">약 146억</td><td class="r">약 239억</td></tr>
+<tr><td>비교: 같은 0.41조를 미리 차입해 쌓아 두는 비용 (국고채 3.6%)</td><td class="r">약 148억</td><td class="r">약 148억</td></tr>
+<tr><td>기간 중 현금 지출 (청년 이자 90억 차감)</td><td class="r">154억</td><td class="r">247억</td></tr>
+<tr><td>주연보 연 순수입(3,305억) 대비 스프레드</td><td class="r">7.4%</td><td class="r">10.2%</td></tr>
+<tr><td>고유사업 연결 순이익(2025년 1,502억) 대비 현금 지출</td><td class="r">10%</td><td class="r">16%</td></tr>
+<tr><td>T1 고유계정 기대 출연 (발동 전 현금 없음)</td><td class="r">연 약 94억</td><td class="r">연 약 94억</td></tr>
+</table>
+<p>기준 가격에서 시장에 내는 순 위험이전 비용(146억)은 같은 금액을 미리 빌려 쌓아 두는 비용(148억)과 비슷합니다. 첫 발행 가격에서는 약 1.6배입니다. 첫 발행은 ① 가격 상한(3.45배)을 두고 ② 2회차부터 실적이 쌓이면 배수가 2.5배 안팎으로 내려오는 것을 목표로 합니다. T1은 발동하지 않으면 현금이 나가지 않고, 발동해도 공사 안에서 고유계정에서 주연보로 옮겨 가는 돈이라 공사 전체 순자산은 변하지 않습니다. 다만 고유계정의 자본 여력(핵심자본비율)이 그만큼 줄어든다는 점은 이사회 승인 사항입니다.</p>
+
+<!-- 6 -->
+<h2 class="pb"><span class="n">6.</span> T2-ILS 투자 제안 — 해외 ILS 전문펀드</h2>
+<div class="box blue"><b>핵심 메시지</b> — "캣본드 시장 평균과 비슷한 위험(기대손실 2.4%)에 시장보다 높은 보상(2.5~3.45배), 그리고 미국 허리케인·지진과 상관이 없는 아시아 주택가격 위험. 앞 구간(9.5%)은 발행인이 스스로 지는 구조라 투자자는 12% 이상 하락만 집니다."</div>
+<h3>6-1. 수익 구조 (원금 1,000억, 3년)</h3>
+<table>
+<tr><th>시나리오</th><th style="width:10%">확률</th><th style="width:28%">기준 가격 (스프레드 5.95%p)</th><th style="width:28%">첫 발행 가격 (스프레드 8.21%p)</th></tr>
+<tr><td>발동 없음</td><td class="r">93.0%</td><td class="r">+26.9% (쿠폰 269억)</td><td class="r">+33.6% (쿠폰 336억)</td></tr>
+<tr><td>발동 (평균 1.9년 차)</td><td class="r">7.0%</td><td class="r">평균 −82% (쿠폰 수령 후)</td><td class="r">평균 −78%</td></tr>
+<tr><td>최악 (1년차 초 발동)</td><td class="r">—</td><td class="r">−96%</td><td class="r">−94%</td></tr>
+<tr class="hl"><td>기대 총수익 / 연 기대 초과수익</td><td class="r">—</td><td class="r">+19.3% / 3.6%p</td><td class="r">+25.9% / 5.9%p</td></tr>
+</table>
+<h3>6-2. 시장 대비 위치</h3>
+<table>
+<tr><th>비교 대상</th><th style="width:12%">기대손실</th><th style="width:12%">스프레드</th><th style="width:10%">배수</th><th style="width:16%">기대손실 초과분</th></tr>
+<tr><td>유통 캣본드 평균 (2026년 3분기, Lane Financial)</td><td class="r">2.61%</td><td class="r">4.89%</td><td class="r">1.9배</td><td class="r">2.3%p</td></tr>
+<tr><td>2026년 2분기 신규 발행 평균 (Artemis 자료 기반)</td><td class="r">약 3.2%</td><td class="r">약 6.9%</td><td class="r">약 2.2배</td><td class="r">3.74%p</td></tr>
+<tr class="hl"><td>T2 기준 가격</td><td class="r">2.38%</td><td class="r">5.95%</td><td class="r">2.5배</td><td class="r">3.6%p</td></tr>
+<tr class="hl"><td>T2 첫 발행 가격</td><td class="r">2.38%</td><td class="r">8.21%</td><td class="r">3.45배</td><td class="r">5.8%p</td></tr>
+</table>
+<p>T2는 유통 시장보다 확실히 높고, 신규 발행 평균과는 기준 가격에서 비슷하며 첫 발행 가격에서 크게 높습니다. 첫 발행 가격 제시(price talk)는 스프레드 7~8%p(배수 3~3.45배)로 시작하고, 수요에 따라 낮추는 방식이 맞습니다.</p>
+<h3>6-3. 투자 논리</h3>
+<ol>
+<li><b>분산 효과</b>: 캣본드 시장은 미국 허리케인에 크게 쏠려 있습니다. 한국 주택가격은 자연재해와 무관하며, 아시아 비재해 위험은 시장에 거의 없습니다.</li>
+<li><b>주택 위험은 이미 투자자가 아는 위험</b>: 미국 모기지 보험 연계채권(Bellemeade Re, Home Re, Eagle Re 등)이 2015년부터 꾸준히 발행됐고, 2026년에도 Home Re 2026-1(3.24억 달러)과 Bellemeade Re 2026-1(1.62억 달러)이 나왔습니다.</li>
+<li><b>발행인이 앞 구간을 먼저 진다</b>: T1(9.5%)은 공사가 스스로 부담합니다. 발행인이 자기 위험을 남겨 두는 구조라 이해관계가 맞습니다.</li>
+<li><b>투명한 지수 트리거</b>: 손해 조사·보고 지연이 없습니다. KB 지수는 40년간 매달 공표돼 누구나 독자적으로 모형을 검증할 수 있습니다. 2개월 확인 조건으로 일시적 변동에 따른 발동을 막습니다.</li>
+<li><b>도덕적 해이 없음</b>: 지수는 민간 은행(KB)이 산출하며, 보장 매수자인 주금공이 전국 아파트 가격에 영향을 줄 수 없습니다.</li>
+<li><b>담보 안전성과 짧은 만기</b>: 원금은 신탁에 미 단기국채 MMF로 보관합니다. 주금공 신용위험은 스프레드 지급분에만 있습니다. 3년 만기는 캣본드의 일반적 만기와 같습니다.</li>
+</ol>
+<h3>6-4. 예상 우려와 답</h3>
+<table>
+<tr><th style="width:28%">우려</th><th>답</th></tr>
+<tr><td>금융위기와 같이 오는 위험 아닌가?</td><td>일부 맞습니다. 1997년 외환위기에는 발동했지만 2008년 금융위기에는 발동하지 않았습니다(최대 2.7% 하락). 순수 재해보다 상관이 있으므로 시장 평균보다 높은 배수를 제시합니다.</td></tr>
+<tr><td>처음 보는 모형</td><td>독립 모델링 기관 산정, 40년 원자료와 30만 경로 결과 공개, 두 가지 가중치 범위 제시. 투자자의 자체 검증을 환영합니다.</td></tr>
+<tr><td>환위험</td><td>달러 표시·달러 담보로 발행해 투자자 환위험을 없앱니다. 지급액은 발행 시 달러로 고정하며, 원화 환산 위험은 주금공이 집니다. 조건부 지급이라 선물환으로 완전히 헤지하기 어렵다는 점은 공사 쪽 한계입니다.</td></tr>
+<tr><td>유동성</td><td>사모 캣본드처럼 유통이 제한적입니다. 대신 만기가 3년으로 짧고, 분기 보고서로 트리거까지 남은 거리를 공개합니다.</td></tr>
+</table>
+<p class="note"><b>주요 대상</b>: Nephila, Fermat, Leadenhall, Twelve Securis, Schroders Capital ILS, Icosa, LGT ILS 등. 앵커 2~3곳을 사전 접촉해 0.1조 이상 선확보를 목표로 합니다.</p>
+
+<!-- 7 -->
+<h2><span class="n">7.</span> T2-지수 파생 제안 — 재보험사·은행</h2>
+<div class="box blue"><b>핵심 메시지</b> — "노트를 사지 않고도 같은 위험을 같은 가격에 인수하는 지수 연동 스왑. 0.11조, 12% 하락(2개월 확인) 시 지급."</div>
+<table>
+<tr><th style="width:22%">항목</th><th>내용</th></tr>
+<tr><td class="l">왜 파생인가</td><td>주금공은 보험사가 아니어서 재보험을 출재할 수 없습니다. 재보험사·은행은 노트 대신 ISDA 기본계약 아래 지수 연동 스왑으로 같은 위험을 받을 수 있습니다.</td></tr>
+<tr><td class="l">조건</td><td>트리거·기준 수준·계산대리인은 T2-ILS와 동일. 주금공은 분기 스프레드(T2-ILS와 같은 율)를 내고, 상대방은 발동 시 0.11조를 지급</td></tr>
+<tr><td class="l">상대방 신용</td><td>담보가 신탁에 미리 들어 있는 노트와 달리 파생은 상대방 신용위험이 있습니다. CSA로 하락 진행 정도에 따라 담보를 받도록(예: 지수가 기준 대비 92% 아래로 내려가면 지급액의 일정 비율 담보 예치) 설계합니다.</td></tr>
+<tr><td class="l">대상</td><td>주택 신용위험 인수 경험이 있는 해외 재보험사(Swiss Re, Munich Re, Hannover Re, Arch 등)와 글로벌 은행. 사업이 다양해 한국 주택은 분산 효과가 큽니다.</td></tr>
+<tr><td class="l">원안 대비</td><td>원안의 클래스 B(원금 50% 손실, 국내 공제회 포함)는 없앴습니다. 국내 기관은 이미 국내 부동산 노출이 커 분산 효과가 작고, 원화 6~7% 쿠폰은 국내 사모 크레딧보다 매력이 낮았습니다. 국내 참여는 2회차 이후 검토합니다.</td></tr>
+</table>
+
+<!-- 8 -->
+<h2 class="pb"><span class="n">8.</span> 청년 노트 제안</h2>
+<div class="box blue"><b>핵심 메시지</b> — "원금은 그대로, 3년간 집값이 오르면 오른 만큼의 1.3배(최대 20%). 내 집 마련 전에 집값 상승에 대비하는 수단."</div>
+<figure><img src="../figures/ab_youth.png" alt="청년 노트 3년 수익률">
+<figcaption>그림 4. 청년 노트 3년 수익률. 지수가 3년간 8.7%(연 약 2.8%) 넘게 오르면 원금보장 예금(연 3.6%)보다 낫고, 15.4% 상승에서 상한 20%에 닿습니다.</figcaption></figure>
+<table>
+<tr><th>3년 지수 변화</th><th style="width:20%">청년 노트 (1,000만원)</th><th style="width:20%">원금보장 예금 (연 3.6%)</th><th style="width:26%">결과</th></tr>
+<tr><td>−10% (2022년형 하락)</td><td class="r">1,000만원 (0%)</td><td class="r">1,113만원</td><td>원금 보존, 이자만큼 기회비용</td></tr>
+<tr><td>+3% (정체)</td><td class="r">1,039만원 (+3.9%)</td><td class="r">1,113만원</td><td>예금보다 낮음</td></tr>
+<tr><td>+6.1% (연 2% 상승, 기본 추세)</td><td class="r">1,080만원 (+8.0%)</td><td class="r">1,113만원</td><td>예금보다 약간 낮음</td></tr>
+<tr><td>+15.8% (연 5% 상승)</td><td class="r">1,200만원 (+20%, 상한)</td><td class="r">1,113만원</td><td>예금보다 87만원 많음</td></tr>
+<tr><td>+23% 이상 (급등)</td><td class="r">1,200만원 (+20%, 상한)</td><td class="r">1,113만원</td><td>상한 도달</td></tr>
+</table>
+<table>
+<tr><th>지표</th><th style="width:22%">기본 모형</th><th style="width:22%">보수 모형</th></tr>
+<tr><td>청년 기대 상승분 (3년, 조기상환 반영)</td><td class="r">8.7%</td><td class="r">8.8%</td></tr>
+<tr><td>공사가 받는 이자 (3년, 단기금리 3.0%, 조기상환 반영)</td><td class="r">약 8.8%</td><td class="r">약 8.6%</td></tr>
+<tr><td>3년 후 지수가 오를 확률</td><td class="r">71%</td><td class="r">66%</td></tr>
+<tr><td>예금(연 3.6%)을 이길 확률</td><td class="r">39%</td><td class="r">41%</td></tr>
+<tr><td>상한(20%)에 닿을 확률</td><td class="r">23%</td><td class="r">28%</td></tr>
+<tr><td>공정 참여율 (조기상환 반영 / 없을 때)</td><td class="r">1.32배 / 1.38배</td><td class="r">1.20배 / 1.32배</td></tr>
+<tr><td>주금공 청년 쪽 3년 손익 (기대 / 최악)</td><td class="r">+1억 / −330억</td><td class="r">−8억 / −330억</td></tr>
+</table>
+<ul>
+<li><b>공정한 가격</b>: 청년이 받는 상승분의 기대값(3년 약 8.7%)과 공사가 받는 이자(약 8.8%)가 거의 같습니다. 공사가 청년에게서 이익을 남기는 구조가 아니고, <b>청년 노트는 비용을 줄이는 장치가 아니라 현금 시점을 옮기는 장치</b>입니다. 평시에는 이자가 먼저 들어오고, 상승분은 만기에 집값이 올랐을 때만 나갑니다.</li>
+<li><b>상한 20%</b>: 공사의 최악 손실을 −574억(상한 30%)에서 −330억으로 줄이고, 청년은 최대 수익 20%라 원금 1,000만원(서민형 2,000만원)까지 상승분 전액이 ISA 비과세 한도(200만원, 서민형 400만원) 안에 들어옵니다.</li>
+<li><b>청년에게 의미</b>: 집값이 오르면 내 집 마련 비용이 늘어나는데, 이 노트는 바로 그때 돈을 줍니다. T2(12%)가 발동하면 원금을 바로 돌려받아, 집값이 싸진 때 내 집 마련 자금이 돌아옵니다. T1(9.5%)과는 연동하지 않습니다.</li>
+<li><b>판매 시 주의</b>: "예금보다 높은 수익"이 아니라 "원금 보장 + 집값 상승 대비"로 설명해야 합니다. 생산적금융 ISA(청년형)는 국내 주식·펀드 등만 편입할 수 있어 이 상품은 대상이 아니며, 일반·중개형 ISA로 판매합니다.</li>
+</ul>
+
+<!-- 9 -->
+<h2 class="pb"><span class="n">9.</span> 시나리오별 손익 (3년 합계, 억원)</h2>
+<p>다섯 가지 경로에서 각 참여자가 어떻게 되는지 보여줍니다. 배수 2.5배 기준이며, 괄호는 첫 발행 가격(3.45배)의 공사 전체 손익입니다. 공사 손익은 고유계정과 주연보로 나눠 적었습니다. T1은 고유계정에서 주연보로 가는 돈이라 공사 전체로는 0입니다.</p>
+<table>
+<tr><th style="width:15%">시나리오</th><th>고유계정</th><th style="width:13%">주연보<br>(기본재산 증가)</th><th style="width:12%">공사 전체</th><th style="width:9%">T2 투자자</th><th style="width:10%">청년</th><th style="width:10%">법정 부족분</th></tr>
+<tr><td><b>① 기본</b><br><span class="note">연 2% 상승, 3년 +6.1%</span></td><td>스프레드 −732, 청년 이자 +270, 상승분 −239</td><td class="r">0</td><td class="r"><b>−701</b><br>(−979)</td><td class="r">+26.9%</td><td class="r">+8.0%</td><td class="r">없음</td></tr>
+<tr><td><b>② 호황</b><br><span class="note">연 5% 상승, 3년 +15.8%</span></td><td>스프레드 −732, 청년 이자 +270, 상승분 −600 (상한)<br><span class="note">주택연금 손실이 줄어 장부는 가장 좋음</span></td><td class="r">0</td><td class="r"><b>−1,062</b><br>(−1,340)</td><td class="r">+26.9%</td><td class="r">+20.0%</td><td class="r">없음</td></tr>
+<tr><td><b>③ 2022년형</b><br><span class="note">최대 −11.4%, 11개월 차 T1 발동</span></td><td>스프레드 −732, 청년 이자 +270, T1 출연 −2,300</td><td class="r">+2,300</td><td class="r"><b>−462</b><br>(−740)</td><td class="r">+26.9%</td><td class="r">0% (만기 원금)</td><td class="r">0.12조 → 0</td></tr>
+<tr><td><b>④ 1997년형</b><br><span class="note">최대 −15.1%, T1 7개월·T2 8개월 차</span></td><td>스프레드 −183, 청년 이자 +60, T1 출연 −2,300</td><td class="r">+6,400</td><td class="r"><b>+3,977</b><br>(+3,907)</td><td class="r">−93.3%</td><td class="r">0% (8개월 차 원금 상환)</td><td class="r">0.62조 → 0</td></tr>
+<tr><td><b>⑤ 1991년형</b><br><span class="note">최대 −16.3%, T1 8개월·T2 14개월 차</span></td><td>스프레드 −305, 청년 이자 +105, T1 출연 −2,300</td><td class="r">+6,400</td><td class="r"><b>+3,900</b><br>(+3,784)</td><td class="r">−88.8%</td><td class="r">0% (14개월 차 원금 상환)</td><td class="r">0.80조 → 0.16조</td></tr>
+</table>
+<div class="box green"><b>읽는 법</b> — 공사는 평시(①②)에 3년간 약 700~1,060억을 쓰고, 위기(④⑤)에 주연보 기본재산이 6,400억 늘어 공사 전체로 약 3,900억을 받습니다. ③처럼 위반선을 조금 넘는 하락에서는 시장 보장(T2)은 나오지 않고 공사 스스로의 T1만 들어와 부족분을 메웁니다. 가장 많이 쓰는 경우(②)는 집값이 크게 올라 주택연금 손실이 줄어든 때이고, 받는 경우는 계정이 가장 위험한 때입니다.</div>
+
+<!-- 10 -->
+<h2><span class="n">10.</span> 모집 가능성</h2>
+<h3>10-1. 시장 규모</h3>
+<table>
+<tr><th style="width:28%">지표</th><th>값</th></tr>
+<tr><td>캣본드 연간 발행 (2025년)</td><td>약 256억 달러로 사상 최대, 연말 잔액 약 613억 달러</td></tr>
+<tr><td>캣본드 발행 (2026년 상반기)</td><td>약 176억 달러로 상반기 사상 최대, 2분기 48건 (분기 최다), 첫 발행 스폰서 수도 최다</td></tr>
+<tr><td>공모형 캣본드 펀드 자산</td><td>2026년 9월 말 약 218억 달러 (2026년 들어 13% 증가)</td></tr>
+<tr><td>미국 모기지 보험 연계채권 (주택 위험)</td><td>2026년 Home Re 2026-1 3.24억 달러, Bellemeade Re 2026-1 1.62억 달러. 과거 건당 1.6~6.5억 달러</td></tr>
+<tr><td>첫 발행 스폰서 규모</td><td>보통 약 1억 달러 안팎. 수요가 좋으면 증액 (예: Beazley 첫 사이버 캣본드 7,500만 → 1.4억 달러)</td></tr>
+<tr class="hl"><td>이 상품의 시장 모집 (T2)</td><td>T2-ILS 약 2.1억 달러 + T2-파생 약 0.8억 달러. 원안(3.5억 달러)보다 작아 첫 발행 스폰서 규모에 가깝습니다.</td></tr>
+</table>
+<h3>10-2. 모집 전략</h3>
+<ol>
+<li><b>사전 수요조사 (발행 3~4개월 전)</b>: ILS 운용사 5~8곳과 재보험사 2~3곳에 모형·상관 분석·가격 범위를 비공식 제시. 앵커 주문으로 T2-ILS의 30~40%를 먼저 확보합니다.</li>
+<li><b>발행 시기</b>: 미국 허리케인 시즌 이후 만기 자금이 돌아오는 4분기 또는 이듬해 2분기.</li>
+<li><b>가격 제시</b>: 스프레드 7~8%p에서 시작하고 수요에 따라 낮춥니다. 가격 상한(3.45배)을 넘으면 규모를 줄입니다.</li>
+<li><b>보조 수단</b>: 노트 수요가 부족하면 파생 비중을 늘리고, 파생 상대방이 부족하면 노트를 늘립니다. 두 통로가 같은 조건이라 서로 대체됩니다.</li>
+<li><b>지원 제도</b>: 싱가포르 ILS 보조금(2026~2028년, 선행 비용의 70%, 최대 100만 싱가포르달러)은 싱가포르 SPV 사용 시 해당 여부를 확인할 가치가 있습니다.</li>
+</ol>
+
+<!-- 11 -->
+<h2 class="pb"><span class="n">11.</span> 법적·제도 경로</h2>
+<table>
+<tr><th style="width:15%">쟁점</th><th>현황</th><th style="width:31%">제안 경로</th><th style="width:8%">난이도</th></tr>
+<tr><td class="l">T1 고유계정 조건부 출연</td><td>기본재산은 제59조의3 ① 1~3호 출연금(정부·금융기관·그 밖의 자)으로 이루어집니다. 고유계정 출연이 3호("그 밖의 자")로 들어갈 여지가 있으나, 조건부·사전 약정 형태는 확인이 필요합니다.</td><td>이사회 사전 의결, 금융위 유권해석. 출연이 법정 배수 분모(기본재산)로 인정되는지 함께 확인</td><td class="c"><span class="pill mid">중</span></td></tr>
+<tr><td class="l">T2 보장 매수 주체</td><td>주택금융신용보증기금(제57조, 시행령 제34조) 용도에 보장료 지출이 없고, 기금 운용 방법에 파생상품이 없습니다.</td><td>고유계정이 여유자금 운용(금융위 승인)으로 매수. 금융위 유권해석</td><td class="c"><span class="pill mid">중</span></td></tr>
+<tr><td class="l">T2 지급금의 주연보 귀속</td><td>보장금을 특정 계정에 출연하는 절차는 확인 필요. 출연하면 법정 배수 분모가 늘어남</td><td>보장 계약에 "지급금은 주연보 출연" 명시, 이사회 사전 의결</td><td class="c"><span class="pill mid">중</span></td></tr>
+<tr><td class="l">청년 상승분 지급</td><td>공사가 지수 상승분을 지급할 명시적 근거가 없습니다. <b>가장 큰 쟁점</b></td><td>상승분 지급을 보장 계약의 보장료 일부(지수 연동 보장료)로 설계. 안 되면 증권사가 시장에서 헤지하고 청년 노트를 분리</td><td class="c"><span class="pill hi">상</span></td></tr>
+<tr><td class="l">법정 배수 판정</td><td>제안서의 위반선은 경제적 손실 기준이고, 실제 법정 배수는 장부 기준입니다(2025년 말 9.0배).</td><td>"법정 한도의 경제적 선행 지표"로 명시하고 HF 자본비율(182%)을 보조 지표로 병기</td><td class="c"><span class="pill lo">하</span></td></tr>
+<tr><td class="l">증권·파생의 성격</td><td>지수 트리거라 보험이 아니라 파생결합증권·파생계약. 최대손실 20% 초과 고난도 상품</td><td>해외 144A/Reg S, 파생은 ISDA·CSA</td><td class="c"><span class="pill lo">하</span></td></tr>
+<tr><td class="l">외환·역외 SPV</td><td>달러 발행, 역외 SPV와의 계약은 자본거래 신고 대상</td><td>외국환거래법 신고</td><td class="c"><span class="pill lo">하</span></td></tr>
+<tr><td class="l">회계</td><td>T2 계약은 파생상품으로 공정가치 평가돼 고유계정 손익 변동이 생길 수 있음. T1 약정은 우발부채 주석 공시 대상</td><td>회계법인 사전 검토, 위험회피회계 적용 가능성 확인</td><td class="c"><span class="pill ml">중하</span></td></tr>
+<tr><td class="l">대안: 정부 조건부 출연</td><td>T1을 정부가 맡는 방안도 가능합니다(제59조의3 ②). 다만 "예산의 범위에서" 출연하는 조항이라 여러 해에 걸친 조건부 약정은 별도 예산 절차가 필요할 가능성이 큽니다.</td><td>확장안으로만 제시. 1회차는 공사 재원으로</td><td class="c"><span class="pill hi">상</span></td></tr>
+</table>
+<p class="note">선례: 2023년 HUG는 보증배수가 법정 한도(60배)를 넘을 것으로 예상되자 시행령 개정으로 한도를 70배로 늘렸습니다. 주연보의 30배도 시행령 사항이라 개정만으로 40배까지 올릴 수 있지만, 40배로 올려도 손실 여유는 약 0.12조 늘어 위반선이 10.5%에서 11.4%로 움직이는 데 그칩니다.</p>
+
+<!-- 12 -->
+<h2><span class="n">12.</span> SPV 운용 방안</h2>
+<div class="box blue"><b>원칙</b> — SPV는 T2-ILS 노트만 담는 위험 없는 통로입니다. 투자자는 "집값 트리거" 위험만, 주금공은 "보장금을 제때 받는지"만 신경 쓰면 되게 만듭니다. T1 약정, T2 파생, 청년 노트, 통화 관리는 SPV 밖에 둡니다.</div>
+<h3>12-1. 계약 구조</h3>
+<table>
+<tr><th style="width:20%">계약</th><th>내용</th><th style="width:30%">이유</th></tr>
+<tr><td class="l">고유계정 ↔ 주연보 (공사 내부)</td><td>T1 조건부 출연 약정 0.23조. 계산대리인의 월간 확인서로 발동 판정</td><td>시장에 팔지 않는 앞 구간. 판정 기준을 T2와 같게 해 분쟁 소지 제거</td></tr>
+<tr><td class="l">고유계정 ↔ SPV</td><td>ISDA 기본계약 아래 지수 연동 스왑 1건. 공사는 분기 스프레드(선지급), SPV는 발동 시 0.3조를 주연보에 지급</td><td>세계은행 자메이카 캣본드처럼 노트로 스왑을 담보하는 방식이 선례</td></tr>
+<tr><td class="l">고유계정 ↔ 재보험사·은행</td><td>T2-파생 0.11조 지수 스왑, CSA 담보</td><td>노트를 사지 않는 상대방의 참여 통로</td></tr>
+<tr><td class="l">투자자 ↔ SPV</td><td>T2-ILS 노트, 담보 계좌 분리</td><td>담보 유용 방지</td></tr>
+<tr><td class="l">증권사 ↔ 고유계정 (SPV 밖)</td><td>청년 노트 스왑: 증권사는 단기금리 연동 이자를 넘기고, 공사는 만기 상승분 지급. T2 발동 시 원금 조기상환과 함께 종료</td><td>SPV 투자자가 증권사 신용위험을 지지 않게</td></tr>
+<tr><td class="l">통화</td><td>SPV 안에 통화 스왑을 두지 않음. T2-ILS 지급액은 달러로 고정, 원화 환산은 공사가 관리</td><td>리먼 사태 때 담보 스왑 거래상대방이 무너져 캣본드 손실이 난 교훈</td></tr>
+</table>
+<h3>12-2. 담보와 트리거 운영</h3>
+<table>
+<tr><th style="width:20%">항목</th><th>기준</th></tr>
+<tr><td class="l">허용 자산</td><td>미 국채만 담는 정부 MMF(매일 환매) 또는 만기 3개월 이내 미 단기국채. 회사채, 한도 초과 은행 예금, 재담보 허용 RP, 담보 운용 스왑은 금지</td></tr>
+<tr><td class="l">매월</td><td>KB 지수 공표 → 계산대리인이 기준 대비 비율을 계산해 월간 확인서 발행</td></tr>
+<tr><td class="l">91.5% 이하 첫 달</td><td>T1 발동 확정 → 10영업일 안에 고유계정이 주연보에 0.23조 출연</td></tr>
+<tr><td class="l">88% 이하 첫 달</td><td>T2 주의 통지, 지급 예정 담보를 즉시 환매분으로 이동, 파생 상대방 담보 추가 요청</td></tr>
+<tr><td class="l">88% 이하 둘째 달</td><td>T2 발동 확정 → 10영업일 안에 SPV 0.3조·파생 0.11조 주연보 지급 → 노트 소각 → 같은 날 청년 노트 원금 조기상환 통지</td></tr>
+<tr><td class="l">만기</td><td>36개월 차 지수 공표 후 확인하도록 최대 2개월 연장. 미발동이면 원금 상환, 청년 상승분 정산</td></tr>
+<tr><td class="l">분쟁 방지</td><td>지수 최초 공표치만 사용, 계산대리인 결정은 명백한 오류가 없으면 최종. KB 지수 중단 시 대체지수 조항</td></tr>
+</table>
+<p class="note"><b>설립지</b>: 싱가포르(ILS 보조금, 스왑 구조 대상 여부 사전 문의), 케이맨·아일랜드(관행), 기존 발행 플랫폼의 분리계정(비용·기간 절감) 중 선택. <b>비용</b>: 선행 비용(법률·모델링·상장)과 연간 운영비는 공사가 별도 부담하며 위 비용 표에 빠져 있음. <b>세무</b>: 역외 SPV에 내는 스프레드의 원천징수 여부 확인 필요.</p>
+
+<!-- 13 -->
+<h2 class="pb"><span class="n">13.</span> 위험 요인과 대응</h2>
+<table>
+<tr><th style="width:17%">위험</th><th>내용</th><th style="width:33%">대응</th></tr>
+<tr><td class="l">급락기 지급 시차</td><td>T1은 1개월 확인 후 지급이라, 한 달에 크게 빠지면 지급 전 위반선을 잠시 지날 수 있습니다("한 번이라도 위반" 6.8%, 평균 미지급 1.9개월).</td><td>T1 확인 기간 1개월 유지(2개월이면 결산 시점 위반 3.6% → 4.3%). 지급 기한 10영업일 엄수</td></tr>
+<tr><td class="l">고유계정 부담</td><td>T1은 3년 내 약 12% 확률로 고유계정이 0.23조를 냅니다. 2022년 같은 하락에서도 발동합니다.</td><td>공사 전체로는 계정 간 이전임을 설명. 고유계정 핵심자본비율 영향 사전 점검, 이사회 의결</td></tr>
+<tr><td class="l">경제적 손실 기준</td><td>위반선은 손실을 바로 반영한 값이라 실제 장부 판정보다 빠릅니다. "실제로 위반하지 않을 때도 돈을 쓴다"는 반론이 가능합니다.</td><td>"경제적 선행 지표"로 명시, HF 자본비율 병기. 정확한 기준은 HF 내부 데이터로 보정</td></tr>
+<tr><td class="l">천천히 오래 빠지는 하락</td><td>3년 안에 트리거에 닿지 않는 장기 하락은 보장하지 못합니다.</td><td>매년 새 회차로 기준점을 갱신(롤오버). 완만한 하락은 순수입·내부 적립으로 대응</td></tr>
+<tr><td class="l">지수 기준 차이</td><td>주연보 담보는 수도권 66.6%, 아파트 83.4%인데 지수는 전국 아파트입니다. 수도권만 빠지면 보장이 약할 수 있습니다.</td><td>1회차는 투자자가 받아들이기 쉬운 전국 지수. 2회차에 수도권 지수 층 추가 검토</td></tr>
+<tr><td class="l">모형 위험</td><td>큰 하락 사례가 두 번뿐이라 꼬리 확률 오차가 큽니다. 손실곡선은 자체 추정이라 팀원 모형을 쓰면 위반선이 9.6%로 앞당겨집니다(부록 B).</td><td>두 가지 모형 범위 공개, 독립 기관 검증, 가격 상한, HF 내부 데이터로 보정</td></tr>
+<tr><td class="l">가격 위험</td><td>투자자가 보수 모형(발동 11.2%)으로 매기면 T2 스프레드가 10%p 가까이 요구될 수 있습니다.</td><td>가격 상한 3.45배, 넘으면 규모 축소. 사전 수요조사</td></tr>
+<tr><td class="l">파생 상대방 신용</td><td>재보험사·은행이 지급 시점에 지급하지 못할 위험</td><td>CSA 담보, 신용등급 기준(A 이상), 하락 진행에 따른 추가 담보</td></tr>
+<tr><td class="l">법적 위험</td><td>청년 상승분 지급 근거, 고유계정의 보장 매수와 조건부 출연 승인</td><td>유권해석 선행. 실패 시 청년 노트를 떼고 하락보장만 발행</td></tr>
+<tr><td class="l">평판·판매 위험</td><td>"공공기관이 집값 하락에 베팅한다"는 오해, 청년 노트를 고수익 상품으로 오해한 불완전판매</td><td>주금공은 하락을 보장받는 쪽임을 명확히 설명. 설명서에 시나리오 표와 손익분기(연 2.8%) 명시</td></tr>
+</table>
+
+<!-- 14 -->
+<h2><span class="n">14.</span> 예상 질문과 답변</h2>
+<p><b style="color:var(--navy)">Q1. (주금공 이사회) 공사법에 정부 손실보전 조항이 있는데 왜 돈을 쓰나?</b><br>정부 보전(제59조⑤)은 결산 손실이 적립금을 넘은 뒤의 사후 장치이고, 연금 지급을 지킵니다. 그 사이 신규 보증 여력은 법정 한도에 묶입니다. 이 상품은 하락 초기(9.5%)부터 기본재산을 채워 한도 여유를 지키는 선제 장치입니다. 연 스프레드는 순수입의 7~10%입니다.</p>
+<p><b style="color:var(--navy)">Q2. (주금공) 왜 9.5%와 12%인가?</b><br>경제적 손실 기준 위반선이 약 10.5%라, 그보다 앞인 9.5%에서 첫 돈이 들어와야 위반을 막을 수 있습니다. 12%는 투자자가 받아들일 수 있는 발동 확률(3년 약 7%) 수준입니다. 9.5% 구간을 시장에 팔면 비용이 두 배 가까이 늘어 공사가 스스로 집니다.</p>
+<p><b style="color:var(--navy)">Q3. (주금공) 0.64조로 충분한가?</b><br>외환위기급(15.1%) 하락까지 부족분이 0이고, 과거 최악(16.3%)에서도 0.80조 중 0.64조를 메워 0.16조만 남습니다. 남는 부족분은 순수입 약 6개월분입니다.</p>
+<p><b style="color:var(--navy)">Q4. (주금공) T1은 결국 우리 돈 아닌가?</b><br>맞습니다. 다만 발동하지 않으면 현금이 나가지 않고, 발동해도 고유계정에서 주연보로 옮겨 가는 돈이라 공사 전체 순자산은 그대로입니다. 미리 정한 조건과 금액으로 바로 옮기게 해, 하락기에 의사결정 시간을 없애는 것이 핵심입니다.</p>
+<p><b style="color:var(--navy)">Q5. (금융위·기재부) 정부가 T1을 맡으면 더 싸지 않나?</b><br>정부가 맡으면 공사 부담은 줄지만, 여러 해에 걸친 조건부 예산 약정이 필요하고 2022년 같은 하락에서도 출연이 일어납니다. 1회차는 정부 출연 없이 설계하고, 정부 참여는 확장안으로 남깁니다.</p>
+<p><b style="color:var(--navy)">Q6. (금융위) 공공기관이 파생상품을 하는 것 아닌가?</b><br>주금공은 위험을 "사는" 쪽(보험 가입과 같은 위치)입니다. 이미 지고 있는 주택가격 위험을 덜어 내는 거래입니다.</p>
+<p><b style="color:var(--navy)">Q7. (투자자) 주금공이 지수에 영향을 줄 수 있나?</b><br>아닙니다. 지수는 KB가 전국 표본으로 산출하며, 최초 공표치만 쓰므로 사후 수정도 영향이 없습니다.</p>
+<p><b style="color:var(--navy)">Q8. (투자자) T1과 T2는 어떤 관계인가?</b><br>T1은 공사 스스로의 출연이라 투자자 손익과 무관합니다. 투자자는 12% 이상 하락(2개월 확인)에서만 손실을 봅니다. 발행인이 앞 구간을 먼저 지는 구조라 이해관계가 맞습니다.</p>
+<p><b style="color:var(--navy)">Q9. (청년) 원금은 정말 보장되나?</b><br>발행 증권사가 원금 지급을 약속하는 원금보장형 파생결합사채입니다. 증권사가 파산하지 않는 한 원금은 돌려받습니다. T2가 발동하면 그 시점에 원금을 바로 돌려받습니다.</p>
+<p><b style="color:var(--navy)">Q10. (청년·언론) 청년에게 집값 투기를 부추기는 것 아닌가?</b><br>원금이 보장되고 수익 상한(20%)이 있습니다. 집값이 오르면 내 집 마련 부담이 커지는 청년에게 그 부담을 일부 보전하는 헤지 수단에 가깝습니다.</p>
+<p><b style="color:var(--navy)">Q11. (모두) 왜 3년인가?</b><br>캣본드 시장의 표준 만기이고, ISA 의무 보유 기간과 같습니다. 장기 하락은 매년 회차를 이어 발행해 대응합니다.</p>
+
+<!-- 15 -->
+<h2 class="pb"><span class="n">15.</span> 추진 일정과 다음 단계</h2>
+<table>
+<tr><th style="width:18%">시기</th><th>할 일</th><th style="width:20%">결과물</th></tr>
+<tr><td>2026.12~2027.02</td><td>기본재산의 충당부채 차감 여부·자본비율 산출 가정 확인(정보공개청구), 법무법인·회계법인 검토, 모델링 기관 선정</td><td>트리거·지급액 확정안</td></tr>
+<tr><td>2027.03~05</td><td>금융위 유권해석 (고유계정의 T2 매수와 T1 조건부 출연, 주연보 귀속, 청년 상승분), 이사회 의결</td><td>승인</td></tr>
+<tr><td>2027.04~06</td><td>ILS 운용사·재보험사 사전 수요조사, 주관사·SPV 소재지 선정, 청년 노트 발행 증권사 선정</td><td>앵커 의향서</td></tr>
+<tr><td>2027.07~09</td><td>투자설명서, 독립 위험 산정 보고서, 파생 계약서, 로드쇼</td><td>발행 서류</td></tr>
+<tr><td>2027.10~12</td><td>북빌딩·가격 결정·발행, 청년 노트 동시 판매</td><td>1회차 발행</td></tr>
+<tr><td>2028~</td><td>2회차 (수도권 지수 층, 국내 기관 참여, 정부 참여 확장안 검토)</td><td>정례 발행</td></tr>
+</table>
+<div class="box blue"><b>지금 바로 확인할 세 가지</b> — ① 고유계정의 조건부 출연이 주연보 기본재산으로 인정되는지(법적 근거와 분모 반영) ② 청년 상승분 지급의 법적 근거(가장 큰 쟁점) ③ ILS 운용사·재보험사 2~3곳의 비공식 가격 의견(배수 2.5배와 3.45배 중 어디인지).</div>
+
+<!-- Appendix A -->
+<h2 class="pb"><span class="n">부록 A.</span> 가정 지도</h2>
+<p>공시가 계정별로 다 나오지 않아 일부 숫자는 원본으로 확인할 수 없습니다. 본문은 아래 기준값 하나로 고정하고, 가정이 틀렸을 때의 변화는 부록 B에 둡니다. 정확한 값은 HF 내부 데이터로 보정하는 것을 전제로 합니다. <span class="st s-ok">확인</span> 공시로 확인 · <span class="st s-est">추정</span> 공개 자료로 추정 · <span class="st s-as">가정</span> 출처 없이 정한 값</p>
+<table>
+<tr><th style="width:17%">항목</th><th style="width:20%">기준값</th><th>근거</th><th style="width:9%">상태</th><th style="width:14%">결론에 주는 영향</th></tr>
+<tr><td class="l" colspan="5">① 법정 한도</td></tr>
+<tr><td>분자 (연금지급잔액)</td><td>14.09조</td><td>HF 2026 통합보고서 p.111 (2025년 말)</td><td><span class="st s-ok">확인</span></td><td>큼 → 해결</td></tr>
+<tr><td>분모 (기본재산)</td><td>1.567조</td><td>같은 표. 운용배수 9.0배와 일치</td><td><span class="st s-ok">확인</span></td><td>큼 → 해결</td></tr>
+<tr><td>분모 = 법의 "기본재산 + 적립금"인가</td><td>같다고 봄</td><td>운용자산 − 충당부채 ≈ 공시 기본재산(2024년)으로 판단</td><td><span class="st s-est">추정</span></td><td>중간</td></tr>
+<tr><td>한도</td><td>30배</td><td>시행령 제28조의8 (법은 40배 이내 위임)</td><td><span class="st s-ok">확인</span></td><td>작음 (40배여도 +0.9%p)</td></tr>
+<tr><td>판정 방식</td><td>손실 즉시 반영, 매월 판정</td><td>단순화. 실제는 장부 기준이라 더 늦음</td><td><span class="st s-as">가정</span></td><td>큼 (상품에 유리한 방향)</td></tr>
+<tr><td class="l" colspan="5">② 집값 경로 모형</td></tr>
+<tr><td>지수 자료</td><td>KB 전국 아파트 1986.1~2026.10</td><td>한국은행 ECOS</td><td><span class="st s-ok">확인</span></td><td>—</td></tr>
+<tr><td>추세</td><td>연 2.0%</td><td>장기 평균 근사</td><td><span class="st s-as">가정</span></td><td>중간</td></tr>
+<tr><td>변동성 가중</td><td>반감기 10년</td><td>보수 모형(균등)과 범위로 제시</td><td><span class="st s-as">가정</span></td><td>큼 → 범위로 처리</td></tr>
+<tr><td class="l" colspan="5">③ 손실곡선 (HF 기준, 자체 추정)</td></tr>
+<tr><td>자본비율 목표</td><td>182%</td><td>HF 통합보고서 p.45·105</td><td><span class="st s-ok">확인</span></td><td>—</td></tr>
+<tr><td>가입 건수·평균 연령</td><td>2007~2025년 실적, 평균 72세</td><td>p.111 가입 건수, p.21 평균 가입 연령 72.4세</td><td><span class="st s-ok">확인</span></td><td>—</td></tr>
+<tr><td>연령 분포</td><td>표준편차 6세 정규분포</td><td>분포 자료 미공시</td><td><span class="st s-as">가정</span></td><td>작음~중간</td></tr>
+<tr><td>지급률·금리·보증료</td><td>연령별 지급률, 3.88% + 0.5~0.75%</td><td>HF 월지급금 예시, 자금운용계획안, 금융위 2026.2.5</td><td><span class="st s-est">추정</span></td><td>중간</td></tr>
+<tr><td>중도해지율</td><td>3.28% + 0.176 × 아파트값 변동률</td><td>2019~2023 실적 회귀 (5개 연도)</td><td><span class="st s-est">추정</span></td><td>큼</td></tr>
+<tr><td>사망률</td><td>곰페르츠(80세 2.5%, 90세 12%), 부부 50%</td><td>출처 미확인. 실측 사망해지율과 대략 대조</td><td><span class="st s-as">가정</span></td><td>큼</td></tr>
+<tr><td>할인율</td><td>4%</td><td>목표수익률 3.96% 참고</td><td><span class="st s-as">가정</span></td><td>큼</td></tr>
+<tr><td>처분 회수율·개별 변동성</td><td>95%, 연 5%</td><td>—</td><td><span class="st s-as">가정</span></td><td>중간</td></tr>
+<tr><td>장기 상승률</td><td>2.65%</td><td>자본비율 182%에서 역산 (다른 가정의 오차를 흡수)</td><td><span class="st s-est">추정</span></td><td>큼</td></tr>
+<tr><td class="l" colspan="5">④ 가격·비용</td></tr>
+<tr><td>배수</td><td>2.5~3.45배</td><td>유통 1.9배, 신규 약 2.2배, 첫 발행 +38%</td><td><span class="st s-est">추정</span></td><td>비용에 큼</td></tr>
+<tr><td>단기금리·달러 담보 수익률</td><td>3.0%, 4.17%</td><td>시장 자료</td><td><span class="st s-est">추정</span></td><td>작음</td></tr>
+<tr><td>주연보 순수입·고유 순이익</td><td>3,305억, 1,502억</td><td>2025 자금운용계획안, HF 재무상태</td><td><span class="st s-ok">확인</span></td><td>비교 기준</td></tr>
+</table>
+
+<h2><span class="n">부록 B.</span> 민감도 (v3 구조, 기본 모형)</h2>
+<table>
+<tr><th style="width:28%">바꾼 가정</th><th style="width:22%">위반선 → 0.64조 수령 후</th><th style="width:22%">결산 시점 위반 확률</th><th>참고</th></tr>
+<tr class="hl"><td>기준</td><td class="r">10.5% → 15.2%</td><td class="r">9.0% → 3.6%</td><td>T2 스프레드 244~337억</td></tr>
+<tr><td>손실곡선: 팀원 모형 (잔액 환산)</td><td class="r">9.6% → 14.2%</td><td class="r">11.0% → 6.2%</td><td>할인율 3%, 해지 1%, 단생</td></tr>
+<tr><td>잔액 15.23조 (2026년 상반기, 분모는 2025년 말)</td><td class="r">9.5% → 14.1%</td><td class="r">11.2% → 6.5%</td><td>위반선이 T1과 같아져 "한 번이라도" 효과가 거의 사라짐</td></tr>
+<tr><td>분모 1.82조 (이전 대용치)</td><td class="r">12.4% → 16.9%</td><td class="r">5.8% → 2.1%</td><td></td></tr>
+<tr><td>분모 1.92조 (원안 대용치)</td><td class="r">13.2% → 17.6%</td><td class="r">4.9% → 1.8%</td><td></td></tr>
+<tr><td>한도 40배 (시행령 개정 시)</td><td class="r">11.4% → 16.0%</td><td class="r">7.4% → 2.7%</td><td>여유 약 0.12조 증가</td></tr>
+<tr><td>T1 트리거 9%</td><td class="r">10.5% → 15.2%</td><td class="r">9.0% → 3.5%</td><td>고유계정 기대 출연 연 102억</td></tr>
+<tr><td>T1 트리거 10%</td><td class="r">10.5% → 15.2%</td><td class="r">9.0% → 4.0%</td><td>고유계정 기대 출연 연 87억</td></tr>
+<tr><td>T1 2개월 확인</td><td class="r">10.5% → 15.2%</td><td class="r">9.0% → 4.3%</td><td>"한 번이라도" 6.8% → 8.0%</td></tr>
+<tr><td>판정 방식 (장부 반영·연 1회)</td><td colspan="2" class="c">위반이 더 늦게 오고 확률은 낮아짐</td><td>정량화하지 않음</td></tr>
+</table>
+<h3>구조 대안 비교 (기본 모형)</h3>
+<table>
+<tr><th>구조</th><th style="width:20%">공사 연 스프레드</th><th style="width:16%">T1 기대 부담</th><th style="width:20%">결산 시점 위반</th></tr>
+<tr class="hl"><td>v3: T1 고유계정 9.5%·1개월 0.23조 + T2 12% 0.41조</td><td class="r">244~337억</td><td class="r">고유계정 94억</td><td class="r">9.0% → 3.6%</td></tr>
+<tr><td>원안: 단일 12% / 0.4조</td><td class="r">238~329억</td><td class="r">—</td><td class="r">9.0% → 7.8%</td></tr>
+<tr><td>단일 10% / 0.4조</td><td class="r">377~520억</td><td class="r">—</td><td class="r">9.0% → 5.4%</td></tr>
+<tr><td>2층 모두 시장: 9.5% 0.23조 + 12% 0.41조</td><td class="r">484~668억</td><td class="r">—</td><td class="r">9.0% → 4.3%</td></tr>
+<tr><td>2층 모두 시장: 9% 0.35조 + 12% 0.42조</td><td class="r">647~893억</td><td class="r">—</td><td class="r">9.0% → 3.3%</td></tr>
+<tr><td>T1을 정부 조건부 출연으로</td><td class="r">244~337억</td><td class="r">정부 94억</td><td class="r">9.0% → 3.6%</td></tr>
+</table>
+<p class="note">한 줄 요약: 손실곡선을 팀원 모형으로 바꾸거나 잔액이 늘면 위반선이 T1 트리거(9.5%)와 거의 같아져 효과가 줄어듭니다(결산 시점 위반 약 6%). 분모가 확인돼 더 크면 효과는 커집니다. 어느 경우에도 결산 시점 위반 확률은 절반 가까이로 줄어듭니다.</p>
+
+<h2><span class="n">부록 C.</span> 원안(12-01) 대비 바뀐 것</h2>
+<table>
+<tr><th style="width:24%">항목</th><th style="width:30%">원안</th><th>v3</th></tr>
+<tr><td>법정 배수 분자·분모</td><td>보증잔액 14.6조(출처 미기재), 운용자금 1.92조(대용치)</td><td>연금지급잔액 14.09조, 기본재산 1.567조 (공시, 9.0배)</td></tr>
+<tr><td>손실곡선</td><td>팀원 모형 (할인율 3%, 해지 1%, 단생)</td><td>HF 기준 곡선 (자본비율 182% 역산)</td></tr>
+<tr><td>위반선 → 보장 후</td><td>11.7% → 14.5%</td><td>10.5% → 15.2%</td></tr>
+<tr><td>구조</td><td>12% 단일, 클래스 A 0.3조 + B 0.2조 (0.4조 지급)</td><td>T1 고유계정 9.5% 0.23조 + T2 12% (ILS 0.3조 + 파생 0.11조), 클래스 B 폐지</td></tr>
+<tr><td>효과 지표</td><td>"위반 확률 7.7% → 3.9%" (트리거 미발동 경로 누락)</td><td>"결산 시점 위반 확률 9.0% → 3.6%" + 보장 후 남는 위반·한 번이라도 위반 병기</td></tr>
+<tr><td>발동 확률·기대손실</td><td>6.9% (보수 11.0%), 2.36%</td><td>T2 7.0% (보수 11.2%), 2.38% / T1 12.3% (16.0%)</td></tr>
+<tr><td>연 비용</td><td>스프레드 236~326억, 현금 127~217억</td><td>스프레드 244~337억, 현금 154~247억 + 고유계정 T1 기대 출연 94억</td></tr>
+<tr><td>비용 판단 기준</td><td>내부 감당선 300억 (근거 없음)</td><td>순 위험이전비용(146억) vs 같은 금액 사전 차입 비용(148억)</td></tr>
+<tr><td>청년 노트</td><td>1.3배, 상한 30%, 이자 3.623% (109억), 12% 조기상환</td><td>1.3배, 상한 20%, 이자 단기금리 3.0% (90억), T2 발동 시 조기상환</td></tr>
+<tr><td>표현·사실 수정</td><td>"보수적 가정", 담보 구성 68%·68%, 가입 단위 혼용, Q1 정부 보전 언급 없음</td><td>"경제적 손실 기준(선행 지표)", 66.6%·83.4%, 단위 "건" 통일, 제59조⑤ 반영</td></tr>
+<tr><td>정부 역할</td><td>언급 없음</td><td>1회차는 정부 출연 없음. T1 정부 출연은 확장안</td></tr>
+</table>
+
+<p class="src"><b>출처</b> · 한국주택금융공사 「2026 통합보고서」 p.21(담보 구성·평균 가입 연령), p.45·105(자본비율 182%, 운용배수 9.0배, 적정기준 15.4배), p.111(연금지급잔액·기본재산·운용배수, 연도별 가입) · 한국주택금융공사법 제43조의9·제57조·제59조·제59조의3, 시행령 제28조의8·제34조 · 2025 계정별 자금운용계획안 · 금융위원회 2026년도 주택연금 개선방안(2026.2.5) · 국감 제출자료 보도(조세일보·한겨레·연합뉴스 2026.10.12, 잔액·충당부채) · 주택금융연구원 중도해지 분석(연합뉴스 2022.11.16) · KB부동산 월간 아파트 매매가격지수(한국은행 ECOS) · Artemis(Home Re·Bellemeade Re 2026-1, 캣본드 시장 2025·2026, 공모형 펀드 자산, 담보 MMF 전환) · Lane Financial(2026.9) · Sage Advisory(2026년 2분기) · Plenum 캣본드 담보 수익률(2026.9) · 싱가포르 통화청 ILS 보조금 · 세계은행 IBRD 자메이카 캣본드 · HUG 보증배수 한도 확대(2023) · 자체 모형: 저장소 Seoul-Housing-Price-Linked-DLB의 src/hf_model(집값 경로·구조 계산)과 hf-loss-curve(HF 기준 손실곡선), run_all.sh로 재현 · 모든 확률·비용은 공개 자료 기반 모형 추정치이며 주금공 공식 수치가 아님.</p>
+</body>
+</html>
