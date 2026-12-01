@@ -29,8 +29,8 @@ ax.set_ylim(0, 19.5); ax.set_xlim(1986, 2027); ax.set_ylabel("3년 내 최대 �
 ax.legend(frameon=False, fontsize=7.8, loc="upper right"); fig.tight_layout(); fig.savefig(fig_path("ab_hist.png"), dpi=200)
 
 # 2) 법정 부족분 (그림 3)
-thr = json.load(open(out_path("threshold.json"), encoding="utf-8"))['rows']
-dec = np.array([r['하락'] for r in thr]); hp = np.array([r['주택연금'] for r in thr])
+from loss_curve import curve
+dec, hp = curve(); dec = dec * 100
 H = A.buffer(); xg = np.linspace(0, 20, 401); loss = np.interp(xg, dec, hp)
 sf0 = np.maximum(loss - H, 0); sf4 = np.maximum(loss - H - np.where(xg >= TRIG, A.PAYOUT, 0), 0)
 fig, ax = plt.subplots(figsize=(7.4, 2.7))
@@ -42,7 +42,7 @@ for d in (15.1, 16.3):
     a = np.interp(d, xg, sf0); b = np.interp(d, xg, sf4); ax.plot([d, d], [b, a], color="#555", lw=.7, ls=":")
     ax.text(d - .12, a + .05, f"{d}% 하락: 부족 {a:.2f}조 → {b:.2f}조", fontsize=7.8, ha="right", va="bottom", bbox=dict(fc="white", ec="none", pad=.5))
 ax.set_xlabel("3년 내 전국 아파트 최대 하락률 (%)"); ax.set_ylabel("법정 30배 대비 부족분 (조원)")
-ax.set_xlim(8, 20); ax.set_ylim(-.02, 1.65); ax.legend(frameon=False, fontsize=8, loc="upper left"); fig.tight_layout(); fig.savefig(fig_path("ab_short.png"), dpi=200)
+ax.set_xlim(6, 20); ax.set_ylim(-.02, 1.65); ax.legend(frameon=False, fontsize=8, loc="upper left"); fig.tight_layout(); fig.savefig(fig_path("ab_short.png"), dpi=200)
 print('short', {d: (round(float(np.interp(d, xg, sf0)), 3), round(float(np.interp(d, xg, sf4)), 3)) for d in (11.4, 12, 13, 14, LP, 15.1, 16, 16.3, 18, 20)})
 
 # 3) 청년 노트 수익 (그림 4)

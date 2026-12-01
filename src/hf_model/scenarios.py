@@ -10,8 +10,8 @@ import assumptions as A
 
 ab = json.load(open(out_path("ab.json"), encoding="utf-8"))
 EL_A = ab["w"]["EL_yr_A"]
-thr = json.load(open(out_path("threshold.json"), encoding="utf-8"))["rows"]
-dec = np.array([r["하락"] for r in thr]) / 100; hp = np.array([r["주택연금"] for r in thr])
+from loss_curve import curve
+dec, hp = curve()
 BUF = A.buffer()
 
 PA, PB = A.PA, A.PB
