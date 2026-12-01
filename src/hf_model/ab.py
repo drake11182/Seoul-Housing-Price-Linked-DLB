@@ -66,22 +66,44 @@ def breach(mdd, trig, pay, denom=A.DENOM, limit=A.LIMIT, bal=A.BAL):
 
 
 def structure(dd, mdd, layers):
-    """여러 층 구조: 층별 발동 확률·연 기대손실·연 비용과, 경로별 실제 수령액 기준 위반 확률."""
-    paid = np.zeros(len(mdd)); out = []; cost = np.zeros(len(A.MULTS))
-    for K, n, pay in layers:
+    """여러 층 구조의 층별 발동 확률·연 기대손실·비용과 위반 확률.
+
+    layers: (트리거, 확인 개월, 지급액 조원[, 부담 주체 "hf"|"gov"]) 목록.
+      - "hf" 층: 시장에 넘기는 층. 주금공이 배수 × 연 기대손실 × 지급액을 스프레드로 낸다.
+      - "gov" 층: 정부 조건부 출연. 스프레드가 없고 정부 기대 부담 = 발동 확률 × 지급액 ÷ 3년.
+    위반 확률 세 가지:
+      p        보장 후 남는 위반: 3년 최대 하락의 손실 > 여유 + 그 경로가 받은 보장금 합계 (시차 무시)
+      p_ever   한 번이라도 위반: 매월 손실 > 여유 + 그 달까지 도착한 보장금 (확인 후 PAY_LAG개월 뒤 도착)
+      p_yearend 결산 시점 위반: 12·24·36개월 차 월말에 위와 같은 조건
+    """
+    P_, T_ = dd.shape
+    paid_total = np.zeros(P_); arrive = []; out = []
+    cost = np.zeros(len(A.MULTS)); gov = 0.0
+    for ly in layers:
+        K, n, pay = ly[:3]; payer = ly[3] if len(ly) > 3 else "hf"
         h = dd >= K
         c = h if n == 1 else (h[:, 1:] & h[:, :-1])
         t = c.any(1); tm = np.where(t, c.argmax(1) + n, 99)
         expo = np.where(t, np.minimum(tm, 36) / 12, 3.0).mean(); el = t.mean() / expo
-        layer_cost = [mu * el * pay * 1e4 for mu in A.MULTS]; cost += layer_cost
-        paid += t * pay
-        out.append(dict(trigger=K, confirm=n, payout=pay, p=float(t.mean()), expo=float(expo), EL=float(el),
-                        spread=[mu * el for mu in A.MULTS], cost=layer_cost))
-    L = np.interp(mdd, dec, hp); buf = A.buffer()
-    return dict(layers=out, cost=cost.tolist(), payout_total=sum(l[2] for l in layers),
-                line_full=defense(sum(l[2] for l in layers)),
-                p0=float((L > buf).mean()), p=float((L > buf + paid).mean()))
-
+        if payer == "hf":
+            layer_cost = [mu * el * pay * 1e4 for mu in A.MULTS]; cost += layer_cost
+        else:
+            layer_cost = [0.0] * len(A.MULTS); gov += t.mean() * pay * 1e4 / 3
+        paid_total += t * pay; arrive.append((np.where(t, tm + A.PAY_LAG, np.inf), pay))
+        out.append(dict(trigger=K, confirm=n, payout=pay, payer=payer, p=float(t.mean()), expo=float(expo), EL=float(el),
+                        spread=[mu * el for mu in A.MULTS] if payer == "hf" else None, cost=layer_cost))
+    buf = A.buffer()
+    L_max = np.interp(mdd, dec, hp)
+    months = np.arange(1, T_ + 1)
+    paid_m = sum((arr[:, None] <= months[None, :]) * pay for arr, pay in arrive)
+    br_m = np.interp(dd, dec, hp) > buf + paid_m          # (경로, 월)
+    unpaid = (br_m & (paid_m < paid_total[:, None] - 1e-12)).sum(1)
+    tot = sum(l[2] for l in layers)
+    return dict(layers=out, cost=cost.tolist(), gov_expected_eok=gov, payout_total=tot,
+                line_full=defense(tot), p0=float((L_max > buf).mean()), p=float((L_max > buf + paid_total).mean()),
+                p_ever=float(br_m.any(1).mean()), p_yearend=float(br_m[:, [11, 23, 35]].any(1).mean()),
+                p0_ever=float((np.interp(dd, dec, hp) > buf).any(1).mean()),
+                unpaid_months=float(unpaid[br_m.any(1)].mean()) if br_m.any() else 0.0)
 
 out={}
 for name, hl in (('w', 120), ('u', None)):
@@ -171,7 +193,7 @@ for k in ('w', 'u'):
     v = r['breach_limit40']; print(f"   한도 40배: 위반선 {v['line0']:.2%}/{v['line_pay']:.2%}, {v['p0']:.2%} → {v['p']:.2%}")
     for k_, st in r['structures'].items():
         lay = ", ".join(f"{l['trigger']:.1%}: P {l['p']:.1%} EL {l['EL']:.2%}" for l in st['layers'])
-        print(f"   [{k_}] {st['name']}: 비용 {st['cost'][0]:.0f}~{st['cost'][1]:.0f}억, 위반 {st['p0']:.2%} → {st['p']:.2%}, 전액 방어선 {st['line_full']:.1%} ({lay})")
+        print(f"   [{k_}] {st['name']}: 주금공 비용 {st['cost'][0]:.0f}~{st['cost'][1]:.0f}억, 정부 기대부담 {st['gov_expected_eok']:.0f}억 | 남는 위반 {st['p0']:.2%} → {st['p']:.2%} | 한 번이라도 {st['p0_ever']:.2%} → {st['p_ever']:.2%} | 결산 시점 {st['p_yearend']:.2%} | 방어선 {st['line_full']:.1%} ({lay})")
     for K, v in r['trigger_alt'].items():
         print(f"   트리거 {float(K):.1%}: 발동 {v['p']:.2%}, EL_A {v['EL_A']:.2%}, 비용 {v['cost'][0]:.0f}~{v['cost'][1]:.0f}억, 위반 {v['breach']['p']:.2%}")
 print('과거', out['hist']['ntrig'], '/', out['hist']['n'], '위반선 넘은 구간', out['hist']['breach0'])
