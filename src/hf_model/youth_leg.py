@@ -10,18 +10,19 @@ import json
 import numpy as np
 from scipy.optimize import brentq
 
-exec(open(os.path.join(HERE, "ab.py")).read().split("out={}")[0])
+exec(open(os.path.join(HERE, "ab.py"), encoding="utf-8").read().split("out={}")[0])
 
-N_EOK = 3000          # 청년 노트 0.3조 = 3,000억
-K = 1.3               # 참여율
-CAP = 0.30            # 수익 상한
-R_FIXED = 0.03623     # 국고 3년 (기존 가정)
-R_FLOAT = 0.030       # 단기금리 연동 시
+N_EOK = A.YOUTH          # 청년 노트 0.3조 = 3,000억
+K = A.YOUTH_K             # 참여율 1.3
+CAP = A.YOUTH_CAP         # 수익 상한 (v3: 20%)
+R_FIXED = A.YOUTH_RATE    # 주금공이 받는 이자 (v3: 단기금리 3.0%)
+R_FLOAT = A.DEPOSIT_RATE  # 비교: 국고 3년 3.623%
+DEP = A.DEPOSIT_RATE      # 청년의 비교 대상 예금
 
 
 def trigger_info(lv):
     dd = 1 - lv
-    h = dd >= 0.12
+    h = dd >= A.TRIGGER
     c = h[:, 1:] & h[:, :-1]
     trig = c.any(1)
     tm = np.where(trig, c.argmax(1) + 2, 36)   # 발동 월(1부터), 미발동이면 36
@@ -50,7 +51,10 @@ for name, hl in (("weighted", 120), ("uniform", None)):
         fair_k_no_knockout=float(k_full),
         fair_k_knockout=float(k_ko),
         p_up=float((f > 0).mean()),
-        p_beat_deposit=float((f >= ((1 + R_FIXED) ** 3 - 1) / K).mean()),
+        p_beat_deposit=float((np.where(trig, 0.0, np.clip(K * f, 0, CAP)) >= (1 + DEP) ** 3 - 1).mean()),
+        expected_upside_ko_pct=float(upside(K, f, trig, True).mean() * 100),
+        hf_net_3y_eok=float((R_FIXED * tm / 12 * N_EOK - upside(K, f, trig, True) * N_EOK).mean()),
+        hf_worst_3y_eok=float(R_FIXED * 3 * N_EOK - CAP * N_EOK),
         p_cap=float((K * f >= CAP).mean()),
         expected_upside_pct=float(np.clip(K * f, 0, CAP).mean() * 100),
         sensitivity=[],

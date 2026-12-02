@@ -1,7 +1,7 @@
-"""최종 구조(클래스 A·B + 청년 노트)의 핵심 계산.
+"""v3 구조(T1 고유계정 조건부 출연 + T2 ILS·파생 + 청년 노트)의 핵심 계산.
 
 - 집값 경로: 최근 가중 AR(2) + 12개월 블록 부트스트랩, 30만 경로 (기본: 반감기 10년, 보수: 균등 가중)
-- 트리거: 발행 시점 대비 TRIGGER 이상 하락이 CONFIRM개월 연속
+- 트리거: T1 9.5% 하락 1개월 확인, T2 12% 하락 2개월 연속 확인 (발행 시점 대비)
 - 법정 한도: 손실 여유 = 분모 − 보증잔액 ÷ 30. 주택연금 추가 손실(loss_curve.py, 기본 HF 곡선)이 여유를 넘는 하락률이 위반선
 - 구조 대안(assumptions.STRUCTURES)마다 발동 확률·비용·위반 확률을 함께 계산한다
 - 위반 판정(팀 결정): 손실 즉시 인식, 매월 판정, 3년 경로의 최대 하락 기준
@@ -65,113 +65,152 @@ def breach(mdd, trig, pay, denom=A.DENOM, limit=A.LIMIT, bal=A.BAL):
                 p_naive=float((mdd >= d1).mean()))   # p_naive: 이전 방식(발동 여부 무시), 비교용
 
 
-def structure(dd, mdd, layers):
-    """여러 층 구조: 층별 발동 확률·연 기대손실·연 비용과, 경로별 실제 수령액 기준 위반 확률."""
-    paid = np.zeros(len(mdd)); out = []; cost = np.zeros(len(A.MULTS))
-    for K, n, pay in layers:
+def structure(dd, mdd, layers, buf=None, cdec=None, chp=None):
+    """여러 층 구조의 층별 발동 확률·연 기대손실·비용과 위반 확률.
+
+    layers: (트리거, 확인 개월, 지급액 조원[, 부담 주체 "hf"|"own"|"gov"]) 목록.
+      - "hf": 시장에 넘기는 층. 주금공이 배수 × 연 기대손실 × 지급액을 스프레드로 낸다.
+      - "own"(고유계정)·"gov"(정부): 스프레드 없음. 기대 부담 = 발동 확률 × 지급액 ÷ 3년 (발동 전 현금 없음)
+    위반 확률 세 가지:
+      p          보장 후 남는 위반: 3년 최대 하락의 손실 > 여유 + 그 경로가 받은 보장금 합계 (시차 무시)
+      p_yearend  결산 시점 위반: 12·24·36개월 차 월말에 손실 > 여유 + 그때까지 도착한 보장금
+      p_ever     한 번이라도 위반: 매월 같은 조건 (보장금은 확인 후 PAY_LAG개월 뒤 도착)
+    """
+    buf = A.buffer() if buf is None else buf
+    cdec = dec if cdec is None else cdec
+    chp = hp if chp is None else chp
+    P_, T_ = dd.shape
+    paid_total = np.zeros(P_); arrive = []; out = []
+    cost = np.zeros(len(A.MULTS)); other = {"own": 0.0, "gov": 0.0}
+    for ly in layers:
+        K, n, pay = ly[:3]
+        payer = ly[3] if len(ly) > 3 else "hf"
         h = dd >= K
         c = h if n == 1 else (h[:, 1:] & h[:, :-1])
         t = c.any(1); tm = np.where(t, c.argmax(1) + n, 99)
         expo = np.where(t, np.minimum(tm, 36) / 12, 3.0).mean(); el = t.mean() / expo
-        layer_cost = [mu * el * pay * 1e4 for mu in A.MULTS]; cost += layer_cost
-        paid += t * pay
-        out.append(dict(trigger=K, confirm=n, payout=pay, p=float(t.mean()), expo=float(expo), EL=float(el),
-                        spread=[mu * el for mu in A.MULTS], cost=layer_cost))
-    L = np.interp(mdd, dec, hp); buf = A.buffer()
-    return dict(layers=out, cost=cost.tolist(), payout_total=sum(l[2] for l in layers),
-                line_full=defense(sum(l[2] for l in layers)),
-                p0=float((L > buf).mean()), p=float((L > buf + paid).mean()))
+        if payer == "hf":
+            layer_cost = [mu * el * pay * 1e4 for mu in A.MULTS]; cost += layer_cost
+        else:
+            layer_cost = [0.0] * len(A.MULTS); other[payer] += t.mean() * pay * 1e4 / 3
+        paid_total += t * pay
+        arrive.append((np.where(t, tm + A.PAY_LAG, np.inf), pay))
+        out.append(dict(trigger=K, confirm=n, payout=pay, payer=payer, p=float(t.mean()), expo=float(expo), EL=float(el),
+                        mt=float(tm[t].mean() / 12) if t.any() else None,
+                        byyr=[float(((tm > 12 * i) & (tm <= 12 * (i + 1))).mean()) for i in range(3)],
+                        spread=[mu * el for mu in A.MULTS] if payer == "hf" else None, cost=layer_cost))
+    L_max = np.interp(mdd, cdec, chp); L_m = np.interp(dd, cdec, chp)
+    months = np.arange(1, T_ + 1)
+    paid_m = sum((arr[:, None] <= months[None, :]) * pay for arr, pay in arrive)
+    br_m = L_m > buf + paid_m
+    br0_m = L_m > buf
+    unpaid = (br_m & (paid_m < paid_total[:, None] - 1e-12)).sum(1)
+    tot = sum(l[2] for l in layers)
+    ye = [11, 23, 35]
+    return dict(layers=out, cost=cost.tolist(), own_expected_eok=other["own"], gov_expected_eok=other["gov"],
+                payout_total=tot, line_full=float(np.interp(buf + tot, chp, cdec)), line0=float(np.interp(buf, chp, cdec)),
+                p0=float((L_max > buf).mean()), p=float((L_max > buf + paid_total).mean()),
+                p0_yearend=float(br0_m[:, ye].any(1).mean()), p_yearend=float(br_m[:, ye].any(1).mean()),
+                p0_ever=float(br0_m.any(1).mean()), p_ever=float(br_m.any(1).mean()),
+                unpaid_months=float(unpaid[br_m.any(1)].mean()) if br_m.any() else 0.0)
+
+
+def sens(dd, mdd, **kw):
+    """v3 구조의 민감도: 분모·잔액·배수·손실곡선·층 구성을 바꿔 다시 계산."""
+    denom = kw.get("denom", A.DENOM); bal = kw.get("bal", A.BAL); limit = kw.get("limit", A.LIMIT)
+    cdec, chp = curve(kw.get("curve", A.LOSS_CURVE))
+    chp = chp * bal / A.BAL
+    r = structure(dd, mdd, kw.get("layers", A.BASE_LAYERS), A.buffer(denom, bal, limit), cdec, chp)
+    keep = ("line0", "line_full", "p0", "p", "p0_yearend", "p_yearend", "p0_ever", "p_ever", "cost", "own_expected_eok")
+    return {k: r[k] for k in keep}
 
 
 out={}
 for name, hl in (('w', 120), ('u', None)):
-    lv = paths(hl); dd = 1 - lv
-    trig, tm = trigger_info(dd)
+    lv = paths(hl); dd = 1 - lv; mdd = dd.max(1)
+    trig, tm = trigger_info(dd)                 # T2
     p = trig.mean(); mt = tm[trig].mean()
-    q = np.where(trig, np.ceil(tm / 3), 12)   # 쿠폰 받는 분기 수
+    q = np.where(trig, np.ceil(tm / 3), 12)     # 쿠폰 받는 분기 수
     expo = np.where(trig, tm / 12, 3.0).mean()
-    byyr = [float(((tm > 12 * i) & (tm <= 12 * (i + 1))).mean()) for i in range(3)]
-    mdd = dd.max(1)
     final = lv[:, -1] - 1
-    up = np.clip(1.3 * final, 0, 0.30)
-    res = {'p': p, 'mt': mt / 12, 'expo': expo, 'byyr': byyr, 'EL_yr_A': p * A.LA / expo, 'EL_yr_B': p * A.LB / expo,
-           'Pmdd': {k: float((mdd >= k / 100).mean()) for k in (8, 10, 11, 12, 14, 16, 20, 25)},
-           'fin_q': [float(np.quantile(final, a)) for a in (.05, .25, .5, .75, .95)],
-           'youth_up': float(up.mean()), 'youth_up_pos': float((final > 0).mean()), 'youth_cap': float((1.3 * final >= 0.30).mean()),
-           'mdd12_no_trigger': float(((mdd >= A.TRIGGER) & ~trig).mean())}
-    for cl, L in (('A', A.LA), ('B', A.LB)):
-        el = p * L / expo
-        for mult in A.MULTS:
-            sp = mult * el; c = R0 + sp
-            tot = q * c / 4 - trig * L
-            res[f'{cl}_{mult}'] = {'spread': sp, 'coupon': c, 'coupon_usd': A.R_USD + sp, 'notrig': 3 * c,
-                                   'trig_mean': float(tot[trig].mean()), 'E_tot': float(tot.mean()),
-                                   'E_ann_excess': float(tot.mean() / expo - R0), 'sd': float(tot.std()),
-                                   'p_loss': float((tot < 0).mean()), 'worst': float(tot.min())}
-    res['cost_eok'] = {str(mult): A.PA * mult * res['EL_yr_A'] + A.PB * mult * res['EL_yr_B'] for mult in A.MULTS}
-    # 법정 한도 위반 확률: 기준 분모, 보장 규모별
-    res['breach'] = {str(pay): breach(mdd, trig, pay) for pay in (0, A.PAYOUT_MIN, A.PAYOUT)}
-    # 부록 민감도: 분모, 시행령 40배
-    res['breach_denom'] = {str(d): breach(mdd, trig, A.PAYOUT, denom=d) for d in A.DENOM_SENS}
-    res['breach_bal'] = {str(b): breach(mdd, trig, A.PAYOUT, bal=b) for b in A.BAL_SENS}
-    res['breach_limit40'] = breach(mdd, trig, A.PAYOUT, limit=40)
+    res = {'p': p, 'mt': mt / 12, 'expo': expo,
+           'byyr': [float(((tm > 12 * i) & (tm <= 12 * (i + 1))).mean()) for i in range(3)],
+           'EL_yr_A': p * A.LA / expo,
+           'Pmdd': {str(k): float((mdd >= k / 100).mean()) for k in (8, 9.5, 10, 11, 12, 14, 16, 20, 25)},
+           'fin_q': [float(np.quantile(final, a)) for a in (.05, .25, .5, .75, .95)]}
+    # T2 투자자 손익 (ILS 노트: 발동 시 원금 100% 손실. 파생 상대방도 같은 스프레드)
+    for mult in A.MULTS:
+        sp = mult * res['EL_yr_A']; c = R0 + sp
+        tot = q * c / 4 - trig * A.LA
+        res[f'T2_{mult}'] = {'spread': sp, 'coupon': c, 'coupon_usd': A.R_USD + sp, 'notrig': 3 * c,
+                             'trig_mean': float(tot[trig].mean()), 'E_tot': float(tot.mean()),
+                             'E_ann_excess': float(tot.mean() / expo - R0), 'sd': float(tot.std()),
+                             'p_loss': float((tot < 0).mean()), 'worst': float(tot.min())}
+    res['cost_eok'] = {str(mult): (A.PA + A.PD) * mult * res['EL_yr_A'] for mult in A.MULTS}
     res['structures'] = {k: dict(name=nm, **structure(dd, mdd, ly)) for k, (nm, ly) in A.STRUCTURES.items()}
-    # 부록 민감도: 트리거 수준
-    alt = {}
-    for K in (0.11, 0.115, 0.12):
-        t2, m2 = trigger_info(dd, K)
-        e2 = np.where(t2, m2 / 12, 3.0).mean(); el2 = t2.mean() / e2
-        alt[str(K)] = dict(p=float(t2.mean()), EL_A=float(el2),
-                           cost=[A.PA * mu * el2 + A.PB * mu * el2 * A.LB for mu in A.MULTS],
-                           breach=breach(mdd, t2, A.PAYOUT))
-    res['trigger_alt'] = alt
+    res['sens'] = {
+        "분모 1.82조 (이전 대용치)": sens(dd, mdd, denom=1.82),
+        "분모 1.92조 (원안 대용치)": sens(dd, mdd, denom=1.92),
+        "잔액 15.23조 (2026 상반기)": sens(dd, mdd, bal=15.23),
+        "한도 40배 (시행령 개정 시)": sens(dd, mdd, limit=40),
+        "손실곡선: 팀원 모형": sens(dd, mdd, curve="proposal"),
+        "T1 트리거 9%": sens(dd, mdd, layers=[(0.09, 1, 0.23, "own"), (0.12, 2, 0.41, "hf")]),
+        "T1 트리거 10%": sens(dd, mdd, layers=[(0.10, 1, 0.23, "own"), (0.12, 2, 0.41, "hf")]),
+    }
     out[name] = res
 
-# 기준 수치 (결정적 계산)
+# 결정적 계산 (하락 폭을 바로 맞았다고 보고, 그 폭까지 발동하는 층은 모두 받았다고 가정)
 buf = A.buffer()
-def shortfall(d, pay):
-    return max(loss_at(d) - buf - (pay if d >= A.TRIGGER else 0.0), 0.0)
-out['base'] = dict(denom=A.DENOM, bal=A.BAL, curve=A.LOSS_CURVE, multiple_now=A.BAL / A.DENOM, buffer=buf, buffer_limit40=A.buffer(limit=40),
-                   line0=defense(0), line_min=defense(A.PAYOUT_MIN), line_pay=defense(A.PAYOUT),
-                   line_internal=float(np.interp(A.DENOM - A.BAL / A.INTERNAL, hp, dec)),
-                   line_denom={str(d): (defense(0, d), defense(A.PAYOUT, d)) for d in A.DENOM_SENS},
-                   line_bal={str(b): (defense(0, bal=b), defense(A.PAYOUT, bal=b)) for b in A.BAL_SENS},
-                   line_limit40=(defense(0, limit=40), defense(A.PAYOUT, limit=40)),
-                   shortfall={str(d): [shortfall(d, 0), shortfall(d, A.PAYOUT_MIN), shortfall(d, A.PAYOUT)]
-                              for d in (0.12, 0.14, 0.151, 0.163)},
-                   loss_12=loss_at(0.12), loss_16=loss_at(0.16), loss_151=loss_at(0.151))
 
-# 과거 발행 구간
-lvl = s; hist = []
-for i in range(len(lvl) - T):
-    w = lvl[i + 1:i + T + 1] / lvl[i]; d = 1 - w; h = d >= A.TRIGGER; c = h[1:] & h[:-1]
-    hist.append((int(m[i]), bool(c.any()), float(d.max()), int(c.argmax() + 2) if c.any() else None))
-trigs = [h for h in hist if h[1]]
-out['hist'] = {'n': len(hist), 'ntrig': len(trigs), 'starts': [h[0] for h in trigs],
-               'maxdd_top': sorted(hist, key=lambda z: -z[2])[:5],
-               'breach0': sum(h[2] >= out['base']['line0'] for h in hist)}
-pk = np.maximum.accumulate(s); ddh = 1 - s / pk
-out['hist']['maxdd_all'] = float(ddh.max()); out['hist']['maxdd_month'] = int(m[ddh.argmax()])
+
+def shortfall(d, layers):
+    got = sum(l[2] for l in layers if d >= l[0])
+    return max(loss_at(d) - buf - got, 0.0)
+
+
+out['base'] = dict(denom=A.DENOM, bal=A.BAL, curve=A.LOSS_CURVE, multiple_now=A.BAL / A.DENOM, buffer=buf,
+                   buffer_limit40=A.buffer(limit=40),
+                   line0=defense(0), line_t1=defense(A.T1_PAY), line_t2only=defense(A.PAYOUT),
+                   line_full=defense(A.T1_PAY + A.PAYOUT),
+                   line_internal=float(np.interp(A.DENOM - A.BAL / A.INTERNAL, hp, dec)),
+                   shortfall={str(d): dict(none=shortfall(d, []), v3=shortfall(d, A.BASE_LAYERS),
+                                           t2only=shortfall(d, [(0.12, 2, A.PAYOUT)]))
+                              for d in (0.10, 0.114, 0.12, 0.14, 0.151, 0.163, 0.18, 0.20)},
+                   loss={str(d): loss_at(d) for d in (0.095, 0.10, 0.114, 0.12, 0.151, 0.163)})
+
+
+def hist_trig(K, n):
+    hits = []
+    for i in range(len(s) - T):
+        d = 1 - s[i + 1:i + T + 1] / s[i]; h = d >= K
+        c = h if n == 1 else (h[1:] & h[:-1])
+        if c.any(): hits.append(int(m[i]))
+    return hits
+
+
+hist = [(int(m[i]), float((1 - s[i + 1:i + T + 1] / s[i]).max())) for i in range(len(s) - T)]
+t1h, t2h = hist_trig(A.T1_TRIGGER, A.T1_CONFIRM), hist_trig(A.TRIGGER, A.CONFIRM)
+out['hist'] = {'n': len(hist), 'ntrig': len(t2h), 'starts': t2h, 'ntrig_t1': len(t1h),
+               'years_t1': sorted({h // 100 for h in t1h}), 'years_t2': sorted({h // 100 for h in t2h}),
+               'breach0': sum(h[1] >= out['base']['line0'] for h in hist),
+               'maxdd_top': sorted(hist, key=lambda z: -z[1])[:5]}
 json.dump(out, open(out_path("ab.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1, default=float)
 
 b = out['base']
-print(f"[곡선 {b['curve']}] 잔액 {b['bal']}조 / 분모 {b['denom']}조 = {b['multiple_now']:.2f}배")
-print(f"분모 {b['denom']}조 여유 {b['buffer']:.3f}조 | 위반선 {b['line0']:.2%} → 0.2조 {b['line_min']:.2%} → 0.4조 {b['line_pay']:.2%} | 내부 15.4배선 {b['line_internal']:.2%}")
-print("부족분(0/0.2/0.4조):", {k: [round(v, 2) for v in vs] for k, vs in b['shortfall'].items()})
+print(f"[곡선 {b['curve']}] 잔액 {b['bal']}조 / 분모 {b['denom']}조 = {b['multiple_now']:.2f}배, 여유 {b['buffer']:.3f}조")
+print(f"위반선 {b['line0']:.2%} | T1만 {b['line_t1']:.2%} | T2만 {b['line_t2only']:.2%} | T1+T2 {b['line_full']:.2%} | 15.4배선 {b['line_internal']:.2%}")
+print("부족분(none/v3/t2only):", {k: [round(v, 2) for v in vs.values()] for k, vs in b['shortfall'].items()})
 for k in ('w', 'u'):
     r = out[k]
-    print(k, 'p', round(r['p'], 4), 'mt', round(r['mt'], 2), 'expo', round(r['expo'], 3), 'byyr', [round(v, 4) for v in r['byyr']],
-          'EL_A', round(r['EL_yr_A'], 4), 'cost', {a: round(v) for a, v in r['cost_eok'].items()})
-    for pay, v in r['breach'].items():
-        print(f"   보장 {pay}조: 위반 {v['p0']:.2%} → {v['p']:.2%} (이전 방식 {v['p_naive']:.2%})")
-    for d, v in r['breach_denom'].items():
-        print(f"   분모 {d}: 위반선 {v['line0']:.2%}/{v['line_pay']:.2%}, {v['p0']:.2%} → {v['p']:.2%}")
-    for b_, v in r['breach_bal'].items():
-        print(f"   잔액 {b_}: 위반선 {v['line0']:.2%}/{v['line_pay']:.2%}, {v['p0']:.2%} → {v['p']:.2%}")
-    v = r['breach_limit40']; print(f"   한도 40배: 위반선 {v['line0']:.2%}/{v['line_pay']:.2%}, {v['p0']:.2%} → {v['p']:.2%}")
+    print(k, 'T2 p', round(r['p'], 4), 'mt', round(r['mt'], 2), 'expo', round(r['expo'], 3), 'byyr', [round(v, 4) for v in r['byyr']],
+          'EL', round(r['EL_yr_A'], 4), 'cost', {a: round(v) for a, v in r['cost_eok'].items()})
     for k_, st in r['structures'].items():
-        lay = ", ".join(f"{l['trigger']:.1%}: P {l['p']:.1%} EL {l['EL']:.2%}" for l in st['layers'])
-        print(f"   [{k_}] {st['name']}: 비용 {st['cost'][0]:.0f}~{st['cost'][1]:.0f}억, 위반 {st['p0']:.2%} → {st['p']:.2%}, 전액 방어선 {st['line_full']:.1%} ({lay})")
-    for K, v in r['trigger_alt'].items():
-        print(f"   트리거 {float(K):.1%}: 발동 {v['p']:.2%}, EL_A {v['EL_A']:.2%}, 비용 {v['cost'][0]:.0f}~{v['cost'][1]:.0f}억, 위반 {v['breach']['p']:.2%}")
-print('과거', out['hist']['ntrig'], '/', out['hist']['n'], '위반선 넘은 구간', out['hist']['breach0'])
+        lay = ", ".join(f"{l['trigger']:.1%}/{l['confirm']}m: P {l['p']:.1%}" for l in st['layers'])
+        print(f"   [{k_}] 비용 {st['cost'][0]:.0f}~{st['cost'][1]:.0f}억 own {st['own_expected_eok']:.0f} gov {st['gov_expected_eok']:.0f}"
+              f" | 남는 {st['p0']:.2%}->{st['p']:.2%} | 결산 {st['p0_yearend']:.2%}->{st['p_yearend']:.2%}"
+              f" | 한번 {st['p0_ever']:.2%}->{st['p_ever']:.2%} | 방어선 {st['line_full']:.1%} ({lay})")
+    for k_, v in r['sens'].items():
+        print(f"   민감도 {k_}: 위반선 {v['line0']:.1%}/{v['line_full']:.1%} | 결산 {v['p0_yearend']:.2%}->{v['p_yearend']:.2%}"
+              f" | 남는 {v['p0']:.2%}->{v['p']:.2%} | 비용 {v['cost'][0]:.0f}")
+print('과거 T2', out['hist']['ntrig'], '/', out['hist']['n'], out['hist']['years_t2'], '| T1', out['hist']['ntrig_t1'],
+      out['hist']['years_t1'], '| 위반선 넘은 구간', out['hist']['breach0'])

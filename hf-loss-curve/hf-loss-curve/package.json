@@ -1,0 +1,13 @@
+{
+  "name": "hf-loss-curve",
+  "version": "0.1.0",
+  "description": "주택연금 보증계정 HF 기준 손실곡선과 하락보장 트리거 시차 시뮬레이션",
+  "private": true,
+  "scripts": {
+    "curve": "node src/hf_loss_curve.js",
+    "timing": "node src/trigger_timing_sim.js"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}
