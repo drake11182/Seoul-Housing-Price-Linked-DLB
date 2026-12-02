@@ -1,6 +1,6 @@
 """주택연금 손실곡선: 하락률(소수) → 추가 손실(조원, 보증잔액 assumptions.BAL 기준).
 
-- "hf": HF 기준 손실곡선. hf-loss-curve/hf-loss-curve/src/hf_loss_curve.js(Node)가 만든
+- "hf": HF 기준 손실곡선. hf-loss-curve/src/hf_loss_curve.js(Node)가 만든
         output/hf_loss_curve.csv의 dL_jo 열(잔액 14.09조 기준). 손실·보증료 현가 모형을 HF 공시
         자본비율 182%(2025말)에 맞춰 장기 상승률(g≈2.65%)을 역산한 뒤 하락 충격을 준 값.
         JS 쪽 가정을 바꾸면 `npm run curve`로 CSV를 다시 만든 뒤 run_all.sh를 돌린다.
@@ -13,7 +13,7 @@ from paths import ROOT, out_path
 import os
 import assumptions as A
 
-HF_CSV = os.path.join(ROOT, "hf-loss-curve", "hf-loss-curve", "output", "hf_loss_curve.csv")
+HF_CSV = os.path.join(ROOT, "hf-loss-curve", "output", "hf_loss_curve.csv")
 HF_BAL = 14.09      # HF 곡선이 기준으로 한 잔액
 PROP_BAL = 14.6     # 제안서 곡선이 기준으로 한 잔액
 
